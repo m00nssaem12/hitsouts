@@ -650,6 +650,7 @@ b,strong{font-weight:600}
     <div class="ex">예) 2루·3루에 주자, 아웃 1개, 타자가 2루타 → 2루 주자는 3루로 밀리고, 3루 주자는 홈으로 밀려서 1점!</div>
     <h3>④ 공수교대 · 경기 끝</h3>
     <p>아웃 불 3개가 모두 켜지면 공수교대! 3이닝이 끝나면 점수가 높은 팀이 이겨요. 동점이면 <b>연장전(EX)</b>: 두 팀 모두 <b>노아웃, 2루에 주자 1명</b>을 둔 채로 시작해요.</p>
+    <p>⚾ 실제 야구처럼: 마지막 회 초가 끝났을 때 <b>홈팀이 이기고 있으면 말 공격은 하지 않아요</b>(스코어보드에 X). 마지막 회나 연장 말 공격에서 홈팀이 앞서는 순간 <b>끝내기</b>로 경기가 끝나요.</p>
     <h3>🌟 추가 규칙: 콜 유어 샷</h3>
     <p>공격을 시작할 때 타자는 HR 토큰을 받아요. 투수가 토큰을 숨기기 <b>전에</b> 선언할 수 있고(공격 1번에 한 번), <b>첫 번째 시도</b>에 히트를 찾으면 위치와 상관없이 <b>홈런</b>! 실패하면 아웃이 하나 켜지고 원래 규칙대로 계속해요.</p>
     <div style="text-align:right;margin-top:16px"><button class="btn" id="rulesClose">알겠어요!</button></div>
@@ -962,10 +963,12 @@ function renderScore(){
     h+=`<tr><td class="bat-arrow">${S.phase!=='over'&&bt()===t?'▶':''}</td><td class="team"><i style="background:${col(t)}"></i>${nm(t)}${meTag(t)}</td>`;
     for(let i=0;i<N;i++){
       const v=S.score[t][i]; const now = S.inning-1===i && bt()===t && S.phase!=='over';
-      h+=`<td class="${now?'now':''}">${v==null?'':v}</td>`;
+      const x = t===1 && S.skipX===i+1;
+      h+=`<td class="${now?'now':''}">${x?'X':(v==null?'':v)}</td>`;
     }
     const ex = S.score[t].slice(N); const exNow = isExtra() && bt()===t && S.phase!=='over';
-    h+=`<td class="${exNow?'now':''}">${hasEx&&ex.some(v=>v!=null)?ex.reduce((a,b)=>a+(b||0),0):''}</td>`;
+    const exX = t===1 && S.skipX>N && !ex.some(v=>v!=null);
+    h+=`<td class="${exNow?'now':''}">${exX?'X':(hasEx&&ex.some(v=>v!=null)?ex.reduce((a,b)=>a+(b||0),0):'')}</td>`;
     h+=`<td class="total">${total(t)}</td></tr>`;
   });
   $('#scoreTable').innerHTML=h;
@@ -1110,7 +1113,7 @@ function startGame(){
   document.querySelectorAll('.pawn,.cover').forEach(e=>e.remove());
   S={ inning:1, half:0, score:[[],[]], outs:0, runners:[], cysAvail:false, cysDeclared:false,
       phase:'idle', hitBase:-1, revealed:[0,0,0,0], reveals:0, sel:-1, choosing:false, busy:false, pending:false, log:[],
-      hideHist:[], openScore:[0,0,0,0], lastCpuHide:-1, cpuHides:[], order:[0,0], lastPitcher:[undefined,undefined] };
+      hideHist:[], openScore:[0,0,0,0], lastCpuHide:-1, cpuHides:[], order:[0,0], lastPitcher:[undefined,undefined], skipX:0 };
   $('#setup').classList.add('hidden'); $('#game').classList.remove('hidden');
   hideOverlays(); $('#log').innerHTML='';
   applyPark();
@@ -1268,6 +1271,12 @@ async function reveal(i){
     if(!alive(id)) return;
     revealAll();
     await doAdvance(n, id, cysHit); if(!alive(id)) return;
+    if(S.half===1 && S.inning>=settings.innings && total(1)>total(0)){ // 끝내기
+      log(`🎉 <b>끝내기 ${n===4?'홈런':'안타'}!</b> ${teamTag(1)} ${esc(curBatter().label)}`);
+      sfx.hr(); crowd.roar(.7,4);
+      await banner(n===4?'끝내기 홈런!':'끝내기 안타!', `${curBatter().short}의 한 방!`, 'gold'); if(!alive(id)) return;
+      S.busy=false; return endGame(id);
+    }
     S.order[bt()]++;
     S.busy=false; await sleep(900); if(!alive(id)) return;
     newAtBat(id);
@@ -1341,7 +1350,14 @@ async function doAdvance(n, id, cysHit){
 function endHalf(id){
   if(!alive(id)) return;
   clearRunners(); clearCovers();
-  if(S.half===0){ S.half=1; return startHalf(id); }
+  if(S.half===0){
+    if(S.inning>=settings.innings && total(1)>total(0)){ // 마지막 회 초 끝, 홈팀 리드 → 말 공격 없음
+      S.skipX=S.inning;
+      log(`${teamTag(1)} 팀이 앞서 있어 <b>${S.inning}회 말 공격 없이</b> 경기 종료`);
+      return endGame(id);
+    }
+    S.half=1; return startHalf(id);
+  }
   if(S.inning>=settings.innings && total(0)!==total(1)) return endGame(id);
   if(S.inning>=settings.innings) log('동점! <b>연장전</b>에 들어갑니다');
   S.inning++; S.half=0; return startHalf(id);
