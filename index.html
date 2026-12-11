@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>히트 & 아웃 — 숨겨진 히트를 찾아라!</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --bg1:#0b1424; --bg2:#13233d; --panel:#172a47; --panel2:#1d3456; --line:#2e4a73;
+  --ink:#f6f1e4; --muted:#a8b8d0; --amber:#ffc14d; --red:#ff5a5f; --green:#39b15a;
+  --grass:#2f8f46; --grass2:#2a7f3f; --dirt:#c98b55; --dirt2:#b97a46;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{
+  font-family:'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-weight:400;color:var(--ink);
+  background:radial-gradient(ellipse at 50% -10%,#2a4d7d 0%,var(--bg2) 40%,var(--bg1) 100%);
+  min-height:100vh;overflow-x:hidden;user-select:none;
+}
+button{font-family:inherit;cursor:pointer;border:none}
+.hidden{display:none!important}
+b,strong{font-weight:600}
+.btn{font-weight:600}
+
+/* ---------- 공통 버튼 ---------- */
+.btn{
+  background:var(--amber);color:#2a1a00;font-size:20px;padding:12px 22px;border-radius:14px;
+  box-shadow:0 5px 0 #b9861f;transition:transform .08s,box-shadow .08s,filter .15s;
+}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #b9861f}
+.btn:disabled{filter:grayscale(1) brightness(.7);cursor:not-allowed}
+.btn.blue{background:#4d9bff;color:#fff;box-shadow:0 5px 0 #2a64b5}
+.btn.blue:active{box-shadow:0 1px 0 #2a64b5}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);box-shadow:none;font-size:16px;padding:8px 14px}
+.btn.star{background:linear-gradient(180deg,#ffe36b,#ffb800);color:#3a2500;box-shadow:0 5px 0 #b37f00}
+.btn.wide{width:100%}
+
+/* ---------- 시작 화면 ---------- */
+#setup{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.setup-card{
+  width:min(640px,100%);background:rgba(23,42,71,.92);border:2px solid var(--line);
+  border-radius:26px;padding:28px 28px 22px;box-shadow:0 20px 60px rgba(0,0,0,.45);
+}
+.logo{text-align:center;margin-bottom:6px}
+.logo h1{
+  font-family:inherit;font-weight:800;font-size:clamp(44px,9vw,68px);margin:0;line-height:1;
+  letter-spacing:1px;color:#fff;text-shadow:0 4px 0 #0a1a33,0 0 30px rgba(255,193,77,.35);
+}
+.logo h1 .amp{display:inline-block;color:var(--amber);margin:0 .08em;transform:rotate(-8deg)}
+.logo .ball-ico.sm{width:14px;height:14px;vertical-align:-2px;margin-right:2px}
+.logo p{margin:8px 0 0;color:var(--muted);font-size:17px}
+.sec{margin-top:18px}
+.sec-title{font-size:15px;color:var(--muted);margin-bottom:8px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{
+  flex:1;min-width:120px;background:var(--panel2);color:var(--ink);border:2px solid var(--line);
+  border-radius:14px;padding:12px 10px;font-size:18px;transition:.15s;
+}
+.seg button.on{background:#25507f;border-color:var(--amber);color:#fff;box-shadow:0 0 0 3px rgba(255,193,77,.2)}
+.seg button small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.team-box{background:var(--panel2);border:2px solid var(--line);border-radius:16px;padding:12px}
+.team-box .tag{font-size:14px;color:var(--muted);display:flex;justify-content:space-between}
+.team-box input{
+  width:100%;margin:8px 0;font-family:inherit;font-size:19px;padding:8px 10px;border-radius:10px;
+  border:2px solid var(--line);background:#0f1f36;color:#fff;outline:none;
+}
+.team-box input:focus{border-color:var(--amber)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{width:26px;height:26px;border-radius:50%;border:3px solid transparent}
+.chip.on{border-color:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.4)}
+.cpu-badge{color:var(--amber)}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:var(--panel2);border:2px solid var(--line);border-radius:14px;padding:10px 14px}
+.toggle-row .txt small{display:block;color:var(--muted);font-size:13px}
+.switch{width:58px;height:32px;border-radius:20px;background:#3b4f6e;position:relative;flex:none;transition:.2s}
+.switch::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.switch.on{background:var(--green)}
+.switch.on::after{left:30px}
+.setup-actions{display:flex;gap:10px;margin-top:22px}
+.setup-actions .btn{flex:1}
+.credit{text-align:center;color:#6f84a5;font-size:13px;margin-top:14px}
+.mode-list{display:flex;flex-direction:column;gap:12px;margin-top:22px}
+.mode-list button{display:flex;align-items:center;gap:16px;text-align:left;background:var(--panel2);color:var(--ink);
+  border:2px solid var(--line);border-radius:18px;padding:16px 20px;font-size:21px;font-weight:600;transition:.15s}
+.mode-list button:hover{border-color:var(--amber);transform:translateY(-2px)}
+.mode-list .mi{font-size:34px}
+.mode-list small{display:block;font-size:14px;font-weight:400;color:var(--muted);margin-top:2px}
+.link-btn{display:block;margin:16px auto 0;background:none;color:var(--muted);font-size:16px;text-decoration:underline;text-underline-offset:4px}
+/* ---------- 첫 화면: 야구장 입구 ---------- */
+#setup{position:relative;overflow:hidden}
+.stadium-bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+.stadium-bg .glow{animation:glowA 3.5s ease-in-out infinite}
+.stadium-bg .glow.g2{animation-delay:1.2s}
+@keyframes glowA{0%,100%{opacity:.8}50%{opacity:1}}
+#setup .setup-card{position:relative;z-index:1;background:rgba(9,18,33,.86);backdrop-filter:blur(4px);
+  border:3px solid #e9e2cf;box-shadow:0 0 0 6px rgba(19,74,51,.9),0 24px 60px rgba(0,0,0,.6)}
+.logo .ball-ico{display:inline-block;width:.9em;height:.9em;vertical-align:-.08em;animation:spinB 6s linear infinite}
+@keyframes spinB{to{transform:rotate(360deg)}}
+.logo .kicker{display:inline-block;font-size:13px;letter-spacing:5px;color:#ffd23f;border:1.5px solid #ffd23f;border-radius:20px;padding:3px 12px;margin-bottom:10px}
+/* 티켓 모양 버튼 */
+.mode-list button{position:relative;padding:0;overflow:visible;background:#f4ecd8;color:#1d2a3f;border:none;border-radius:12px;
+  box-shadow:0 6px 0 #b9ad8f,0 10px 18px rgba(0,0,0,.35)}
+.mode-list button:hover{transform:translateY(-3px) rotate(-.4deg);box-shadow:0 9px 0 #b9ad8f,0 14px 22px rgba(0,0,0,.4)}
+.mode-list button:active{transform:translateY(3px);box-shadow:0 2px 0 #b9ad8f}
+.mode-list button::before,.mode-list button::after{content:"";position:absolute;left:84px;width:20px;height:20px;border-radius:50%;background:#0b1527}
+.mode-list button::before{top:-10px}.mode-list button::after{bottom:-10px}
+.mode-list .mi{display:flex;align-items:center;justify-content:center;width:94px;align-self:stretch;font-size:34px;
+  border-right:2.5px dashed #b9ad8f;background:#e6d9b8;border-radius:12px 0 0 12px}
+.mode-list .mt{flex:1;padding:14px 16px}
+.mode-list .mt small{color:#5b6475}
+.mode-list .stub{padding:0 16px;font-size:12px;letter-spacing:2px;color:#8a7d5c;writing-mode:vertical-rl;text-orientation:upright}
+.mode-list button[data-mode="cpu"] .mi{background:#cfe6d6}
+.mode-list button[data-mode="local"] .mi{background:#f3d6cf}
+.mode-list button[data-mode="online"] .mi{background:#cfdcf3}
+.link-btn{color:#e9e2cf}
+
+.step-head{display:flex;align-items:center;gap:10px;margin:18px 0 12px}
+.back-btn{background:none;color:var(--muted);font-size:16px;padding:6px 4px}
+.step-title{font-size:20px;font-weight:700}
+.name-row{display:flex;align-items:center;gap:8px;margin-top:8px}
+.name-row input{margin:0!important}
+.color-dot{width:34px;height:34px;border-radius:50%;flex:none;border:3px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.3)}
+#sideSeg{margin-top:10px}
+.more{margin-top:14px;background:var(--panel2);border:2px solid var(--line);border-radius:14px;padding:10px 14px}
+.more summary{cursor:pointer;font-size:16px;color:var(--ink);list-style:none}
+.more summary::-webkit-details-marker{display:none}
+.park-row{display:flex;gap:8px}
+.park-row input{flex:1;min-width:0;font-family:inherit;font-size:17px;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:#0f1f36;color:#fff;outline:none}
+.park-row input:focus{border-color:var(--amber)}
+.park-rand{width:44px;border-radius:10px;background:#25507f;color:#fff;font-size:20px}
+.more summary span{color:var(--muted);font-size:14px;margin-left:6px}
+.more[open] summary{margin-bottom:2px}
+#onlineSec{margin-top:14px}
+.or{text-align:center;font-size:13px;color:var(--muted)}
+
+
+/* ---------- 게임 화면 ---------- */
+#game{min-height:100vh;display:flex;flex-direction:column;padding:10px 14px 14px;gap:10px}
+.topbar{display:flex;align-items:center;gap:10px}
+.topbar .mini-logo{font-family:inherit;font-weight:700;font-size:26px;flex:1}
+.topbar .mini-logo span{color:var(--amber)}
+.icon-btn{background:var(--panel2);color:var(--ink);border:2px solid var(--line);border-radius:12px;
+  height:42px;min-width:42px;padding:0 10px;font-size:17px}
+
+/* 스코어보드 */
+.board{
+  background:linear-gradient(#134a33,#0f3b29);border:4px solid #e9e2cf;border-radius:16px;padding:8px 10px 10px;
+  box-shadow:inset 0 0 0 3px #0a1526,0 8px 20px rgba(0,0,0,.35);
+}
+.board-title{font-weight:700;text-align:center;letter-spacing:6px;font-size:17px;color:#f6f1e4;margin-bottom:4px}
+.board table{width:100%;border-collapse:separate;border-spacing:4px}
+.board th{font-size:14px;color:#cfe8d8;font-weight:500}
+.board td{
+  background:#0a2a1d;border-radius:4px;height:40px;text-align:center;border:1px solid #1f5a3e;
+  font-family:inherit;font-weight:700;font-size:24px;color:var(--amber);text-shadow:0 0 8px rgba(255,193,77,.6);
+}
+.board td.team{font-family:inherit;font-weight:500;font-size:18px;color:#fff;text-shadow:none;text-align:left;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+.board td.team i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.board td.now{box-shadow:inset 0 0 0 2px var(--amber)}
+.board td.total{color:#fff;text-shadow:0 0 8px rgba(255,255,255,.5);background:#07331f}
+.board td.bat-arrow{width:20px;background:transparent;font-size:16px}
+
+/* 메인 */
+.main{flex:1;display:flex;gap:14px;align-items:stretch;min-height:0}
+.field-wrap{flex:1;display:flex;align-items:flex-start;justify-content:center;min-width:0}
+.field{
+  position:relative;width:min(100%,calc(100vh - 300px));min-width:280px;aspect-ratio:1/1;
+  border-radius:24px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.5);border:3px solid #1c3c2a;
+}
+.field svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.hint-chip{
+  position:absolute;left:50%;bottom:1.2%;transform:translateX(-50%);white-space:nowrap;z-index:8;background:rgba(0,0,0,.45);padding:5px 10px;border-radius:10px;
+  font-size:clamp(11px,1.5vw,14px);color:#fff;line-height:1.3
+}
+
+/* 토큰 커버 */
+.cover{
+  position:absolute;width:15%;aspect-ratio:1/1;transform:translate(-50%,-50%);perspective:700px;z-index:5;
+}
+.cover .inner{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.3,1.4,.5,1);transform-style:preserve-3d}
+.cover.flipped .inner{transform:rotateY(180deg)}
+.cover .face{
+  position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;
+}
+.cover .front{
+  background:none;filter:drop-shadow(0 5px 4px rgba(0,0,0,.45));
+  color:#5a6170;font-family:inherit;font-weight:700;font-size:clamp(22px,5vw,46px);
+}
+.cover .back{transform:rotateY(180deg);border:3px solid #fff;box-shadow:0 6px 0 rgba(0,0,0,.35)}
+.cover .back.hit{background:radial-gradient(circle at 40% 35%,#fff,#ffe9e9 70%,#f5c9c9)}
+.cover .back.out{background:radial-gradient(circle at 40% 35%,#3d4a63,#1c2538)}
+.cover .back svg{width:62%;height:62%}
+.cover .back b{font-family:inherit;font-weight:700;font-size:clamp(10px,1.8vw,17px);margin-top:-4%}
+.cover .back.hit b{color:#d22d33}
+.cover .back.out b{color:#ff8a8d}
+.cover.clickable{cursor:pointer}
+.cover.clickable .front{animation:bob 1.4s ease-in-out infinite}
+.cover.clickable:hover .front{filter:brightness(1.1)}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6%)}}
+.cover.drop{animation:drop .45s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes drop{from{transform:translate(-50%,-120%) scale(1.3);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.cover.dim{opacity:.55}
+/* 투수 배치 미리보기 */
+.cover .front .pv{display:none;flex-direction:column;align-items:center}
+.cover .front .q{display:block;width:100%;height:100%}
+.cover.choose .front .q{display:none}
+.cover.choose .front .pv{display:flex}
+.cover.choose .front .pv svg{width:56%}
+.cover.choose .front .pv b{font-size:clamp(10px,1.6vw,15px);font-family:inherit;font-weight:700}
+.cover.choose.sel .front{background:radial-gradient(circle at 40% 35%,#fff,#ffe1e1);box-shadow:0 0 0 5px var(--amber),0 6px 0 #5b616b,0 10px 22px rgba(255,193,77,.6)}
+.cover.choose .front{cursor:pointer;background:radial-gradient(circle,#fff,#e8e2d6);border-radius:50%;border:3px solid #fff}
+
+/* 조명 */
+.light{position:absolute;top:-6%;width:26%;height:16%;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(255,250,220,.55),rgba(255,250,220,0) 70%);pointer-events:none;animation:flick 4s infinite}
+.light.l{left:-6%}.light.r{right:-6%;animation-delay:1.3s}
+@keyframes flick{0%,100%{opacity:.85}50%{opacity:1}}
+.ball{position:absolute;width:3.2%;aspect-ratio:1;border-radius:50%;background:#fff;z-index:15;pointer-events:none;
+  box-shadow:0 0 6px rgba(255,255,255,.9);transform:translate(-50%,-50%)}
+.pawn.swing svg{animation:swing .45s ease-out;transform-origin:50% 80%}
+@keyframes swing{0%{transform:rotate(0)}35%{transform:rotate(-28deg)}70%{transform:rotate(22deg)}100%{transform:rotate(0)}}
+.pawn.windup svg{animation:windup .6s ease-in-out;transform-origin:50% 80%}
+@keyframes windup{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-10%) rotate(-12deg)}70%{transform:translateY(0) rotate(14deg)}}
+.flash{position:absolute;inset:0;z-index:12;pointer-events:none;background:radial-gradient(circle at 50% 30%,rgba(255,240,180,.7),transparent 60%);animation:flashA .9s ease-out forwards}
+@keyframes flashA{from{opacity:1}to{opacity:0}}
+.ump{position:absolute;left:50%;top:62%;transform:translate(-50%,-50%);z-index:21;pointer-events:none;
+  font-weight:800;font-size:clamp(28px,6vw,64px);color:#fff;letter-spacing:2px;
+  text-shadow:0 4px 0 #8b1d22,0 0 24px rgba(255,80,80,.7);animation:umpA 1s ease-out forwards}
+@keyframes umpA{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}20%{transform:translate(-50%,-50%) scale(1.15);opacity:1}35%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
+.bug{display:flex;align-items:stretch;gap:8px;background:#0b1220;border-radius:14px;padding:8px;border:2px solid #2e4a73}
+.bug .inn{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:52px;background:#16233a;border-radius:10px;font-weight:700;font-size:22px;line-height:1}
+.bug .inn small{font-size:12px;color:var(--muted);font-weight:500;margin-top:4px}
+.bug .inn .tri{font-size:13px;color:var(--amber)}
+.bug .tm{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
+.bug .tm div{display:flex;align-items:center;gap:6px;background:#16233a;border-radius:8px;padding:4px 8px;font-size:15px;white-space:nowrap;overflow:hidden}
+.bug .tm div.at{box-shadow:inset 3px 0 0 var(--amber)}
+.bug .tm i{width:10px;height:10px;border-radius:50%;flex:none}
+.bug .tm span{flex:1;overflow:hidden;text-overflow:ellipsis}
+.bug .tm b{font-size:19px;font-weight:700;color:#fff}
+.bug .dia{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:62px;background:#16233a;border-radius:10px;padding:4px}
+.bug .dia svg{width:46px;height:34px}
+.bug .odots{display:flex;gap:4px;align-items:center}
+.bug .odots i{width:9px;height:9px;border-radius:50%;background:#3c4658}
+.bug .odots i.on{background:#ff3b3b;box-shadow:0 0 6px #ff3b3b}
+/* 선수 말 */
+.pawn{position:absolute;width:8.5%;transform:translate(-50%,-62%);z-index:6;
+  transition:left .38s ease-in-out,top .38s ease-in-out,opacity .3s,transform .3s;pointer-events:none}
+.pawn svg{width:100%;display:block;filter:drop-shadow(0 3px 3px rgba(0,0,0,.4))}
+.pawn.big{width:10%}
+.pawn.gone{opacity:0;transform:translate(-50%,-140%) scale(1.4)}
+.pawn.new{animation:pop .35s both}
+@keyframes pop{from{transform:translate(-50%,-62%) scale(0)}to{transform:translate(-50%,-62%) scale(1)}}
+.float-txt{
+  position:absolute;transform:translate(-50%,-50%);z-index:20;pointer-events:none;
+  font-family:inherit;font-weight:700;font-size:clamp(18px,3.4vw,34px);color:#fff;
+  text-shadow:0 3px 0 rgba(0,0,0,.5);animation:floatUp 1.1s ease-out forwards;
+}
+@keyframes floatUp{from{opacity:0;margin-top:10px}20%{opacity:1}to{opacity:0;margin-top:-50px}}
+
+/* 사이드 패널 */
+.side{width:360px;flex:none;display:flex;flex-direction:column;gap:10px}
+.card{background:rgba(23,42,71,.92);border:2px solid var(--line);border-radius:18px;padding:12px 14px}
+.inning-line{display:flex;align-items:center;justify-content:space-between}
+.inning-line .inn{font-family:inherit;font-weight:700;font-size:26px}
+.roles{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.role{display:flex;align-items:center;gap:8px;font-size:17px}
+.role .dot{width:14px;height:14px;border-radius:50%}
+.role .lbl{font-size:13px;background:#0e1d33;padding:2px 8px;border-radius:8px;color:var(--muted)}
+.outs{display:flex;align-items:center;gap:12px}
+.outs .lbl{font-family:inherit;font-weight:700;font-size:18px;color:var(--muted)}
+.lamp{width:34px;height:34px;border-radius:50%;background:#58606e;border:3px solid #2b3240;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25);transition:.3s}
+.lamp.on{background:#ff3b3b;border-color:#ffd0d0;box-shadow:0 0 14px #ff3b3b,inset 0 -4px 0 rgba(0,0,0,.2)}
+.cys-token{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.cys-coin{width:44px;height:44px;perspective:400px}
+.cys-coin .ci{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .5s}
+.cys-coin.used .ci{transform:rotateY(180deg)}
+.cys-coin .cf,.cys-coin .cb{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center}
+.cys-coin .cb{transform:rotateY(180deg)}
+.action{display:flex;flex-direction:column;gap:10px}
+.action .prompt{font-size:20px;line-height:1.35}
+.action .sub{font-size:14px;color:var(--muted);line-height:1.4}
+.log{flex:1;min-height:90px;overflow:auto}
+.log h4{margin:0 0 6px;font-size:14px;color:var(--muted);font-weight:normal}
+.log ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.log li{font-size:15px;line-height:1.35;padding:6px 9px;background:#0f1f36;border-radius:9px;border-left:4px solid var(--line)}
+.log li:first-child{border-left-color:var(--amber);background:#15294a}
+.thinking{display:inline-flex;gap:4px;margin-left:6px}
+.thinking i{width:7px;height:7px;border-radius:50%;background:var(--amber);animation:blink 1s infinite}
+.thinking i:nth-child(2){animation-delay:.2s}.thinking i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,100%{opacity:.2}50%{opacity:1}}
+
+/* ---------- 오버레이 ---------- */
+.overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
+.handoff{background:linear-gradient(160deg,#0d1b30,#1b3558)}
+.handoff .box{text-align:center;max-width:560px}
+.handoff .big{font-family:inherit;font-weight:700;font-size:clamp(34px,7vw,60px);margin-bottom:10px}
+.handoff .msg{font-size:clamp(18px,3vw,24px);color:var(--muted);margin-bottom:26px;line-height:1.45}
+.handoff .eye{font-size:70px;margin-bottom:10px}
+.banner{pointer-events:none;background:rgba(5,10,20,.35)}
+.banner .b-in{text-align:center;animation:bannerIn 1.3s ease both}
+.banner .b-main{font-family:inherit;font-weight:700;font-size:clamp(46px,11vw,110px);color:#fff;
+  text-shadow:0 6px 0 rgba(0,0,0,.45),0 0 40px rgba(255,193,77,.6);line-height:1.05}
+.banner .b-sub{font-size:clamp(18px,3.5vw,30px);margin-top:8px;color:var(--amber);text-shadow:0 2px 0 rgba(0,0,0,.6)}
+.banner.red .b-main{color:#ff6b6e}
+.banner.gold .b-main{color:#ffd54d}
+@keyframes bannerIn{0%{transform:scale(.4);opacity:0}18%{transform:scale(1.08);opacity:1}28%{transform:scale(1)}82%{opacity:1}100%{opacity:0;transform:scale(1.05)}}
+.modal{background:rgba(3,8,16,.75)}
+.modal .box{background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:22px 24px;
+  width:min(680px,100%);max-height:88vh;overflow:auto}
+.modal h2{font-family:inherit;font-weight:700;margin:0 0 10px;font-size:30px}
+.modal h3{margin:16px 0 6px;color:var(--amber);font-size:19px}
+.modal p,.modal li{font-size:16px;line-height:1.55;color:#dfe7f3}
+.modal ul{padding-left:20px;margin:4px 0}
+.modal .ex{background:#0f1f36;border-radius:12px;padding:10px 12px;margin-top:6px;font-size:15px}
+.endbox{text-align:center}
+.endbox .trophy{font-size:80px}
+.endbox .win{font-family:inherit;font-weight:700;font-size:clamp(34px,7vw,56px)}
+.endbox .fs{font-size:26px;margin:10px 0 20px;color:var(--amber);font-family:inherit;font-weight:700}
+.endbox .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:150}
+.online-box{display:flex;flex-direction:column;gap:10px;background:var(--panel2);border:2px solid var(--line);border-radius:16px;padding:12px}
+.join-row{display:flex;gap:8px}
+.join-row input{flex:1;min-width:0;font-family:inherit;font-size:22px;letter-spacing:6px;text-transform:uppercase;text-align:center;
+  padding:8px;border-radius:12px;border:2px solid var(--line);background:#0f1f36;color:#fff;outline:none}
+.join-row input:focus{border-color:var(--amber)}
+.sub-note{font-size:13px;color:var(--muted);line-height:1.45}
+.big.code{font-size:clamp(56px,14vw,110px);letter-spacing:12px;color:var(--amber)}
+
+@media (max-width:900px){
+  .main{flex-direction:column}
+  .side{width:100%}
+  .field{width:min(100%,92vw,70vh)}
+  .log{max-height:180px}
+}
+@media (max-width:520px){
+  .teams{grid-template-columns:1fr}
+  .board td{height:32px;font-size:19px}
+  .board td.team{font-size:15px;max-width:110px}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= 시작 화면 ================= -->
+<section id="setup">
+  <svg class="stadium-bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <pattern id="sCrowd" width="18" height="14" patternUnits="userSpaceOnUse">
+        <rect width="18" height="14" fill="#151e2e"/>
+        <rect x="2" y="3" width="14" height="8" rx="3" fill="#2c4a7c"/>
+      </pattern>
+      <pattern id="sCrowd2" width="18" height="14" patternUnits="userSpaceOnUse">
+        <rect width="18" height="14" fill="#121a28"/>
+        <rect x="2" y="3" width="14" height="8" rx="3" fill="#6e2a35"/>
+      </pattern>
+      <pattern id="sMow" width="1600" height="40" patternUnits="userSpaceOnUse">
+        <rect width="1600" height="20" fill="#2f9a4a"/><rect y="20" width="1600" height="20" fill="#28893f"/>
+      </pattern>
+      <radialGradient id="sGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fffbe0" stop-opacity=".9"/><stop offset=".25" stop-color="#fff3b0" stop-opacity=".35"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></radialGradient>
+      <linearGradient id="sSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07101f"/><stop offset="1" stop-color="#1b3358"/></linearGradient>
+    </defs>
+    <rect width="1600" height="900" fill="url(#sSky)"/>
+    <!-- 관중석 -->
+    <path d="M0 260 Q800 120 1600 260 V620 H0 Z" fill="url(#sCrowd2)"/>
+    <path d="M0 420 Q800 300 1600 420 V700 H0 Z" fill="url(#sCrowd)"/>
+    <!-- 담장 -->
+    <path d="M0 610 Q800 500 1600 610 V650 Q800 540 0 650 Z" fill="#1d5e34"/>
+    <path d="M0 610 Q800 500 1600 610" fill="none" stroke="#ffd23f" stroke-width="5"/>
+    <!-- 그라운드 -->
+    <path d="M0 650 Q800 540 1600 650 V900 H0 Z" fill="url(#sMow)"/>
+    <path d="M520 900 Q800 700 1080 900 Z" fill="#c98b55"/>
+    <polygon points="800,720 960,860 800,1000 640,860" fill="#2f9a4a"/>
+    <polyline points="640,860 800,720 960,860" fill="none" stroke="#fff" stroke-width="4"/>
+    <rect x="788" y="708" width="24" height="24" fill="#fff" transform="rotate(45 800 720)"/>
+    <rect x="628" y="848" width="24" height="24" fill="#fff" transform="rotate(45 640 860)"/>
+    <rect x="948" y="848" width="24" height="24" fill="#fff" transform="rotate(45 960 860)"/>
+    <ellipse cx="800" cy="860" rx="34" ry="14" fill="#c98b55"/>
+    <!-- 조명탑 -->
+    <g>
+      <rect x="140" y="60" width="10" height="260" fill="#2a3446"/>
+      <rect x="90" y="40" width="110" height="46" rx="6" fill="#3a465c"/>
+      <g fill="#fffbe6"><circle cx="108" cy="56" r="7"/><circle cx="130" cy="56" r="7"/><circle cx="152" cy="56" r="7"/><circle cx="174" cy="56" r="7"/>
+        <circle cx="108" cy="73" r="7"/><circle cx="130" cy="73" r="7"/><circle cx="152" cy="73" r="7"/><circle cx="174" cy="73" r="7"/></g>
+      <circle cx="145" cy="62" r="230" fill="url(#sGlow)" class="glow"/>
+    </g>
+    <g>
+      <rect x="1450" y="60" width="10" height="260" fill="#2a3446"/>
+      <rect x="1400" y="40" width="110" height="46" rx="6" fill="#3a465c"/>
+      <g fill="#fffbe6"><circle cx="1418" cy="56" r="7"/><circle cx="1440" cy="56" r="7"/><circle cx="1462" cy="56" r="7"/><circle cx="1484" cy="56" r="7"/>
+        <circle cx="1418" cy="73" r="7"/><circle cx="1440" cy="73" r="7"/><circle cx="1462" cy="73" r="7"/><circle cx="1484" cy="73" r="7"/></g>
+      <circle cx="1455" cy="62" r="230" fill="url(#sGlow)" class="glow g2"/>
+    </g>
+  </svg>
+  <div class="setup-card">
+    <div class="logo">
+      <div class="kicker"><svg class="ball-ico sm" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#fff" stroke="#d9d9d9" stroke-width="1.5"/><path d="M8 7 Q16 20 8 33" fill="none" stroke="#e03a3f" stroke-width="2.2" stroke-dasharray="3 2.2"/><path d="M32 7 Q24 20 32 33" fill="none" stroke="#e03a3f" stroke-width="2.2" stroke-dasharray="3 2.2"/></svg> PLAY BALL</div>
+      <h1>히트<span class="amp">&amp;</span>아웃</h1>
+      <p>숨겨진 히트를 찾아라! 둘이서 하는 야구 보드게임</p>
+    </div>
+
+    <!-- 1단계: 방식만 고르기 -->
+    <div id="step1">
+      <div class="mode-list" id="modeSeg">
+        <button data-mode="cpu"><span class="mi">🤖</span><span class="mt">컴퓨터와 대결<small>혼자서 연습하기</small></span><span class="stub">TICKET</span></button>
+        <button data-mode="local"><span class="mi">👥</span><span class="mt">둘이서 한 기기<small>기기를 주고받으며</small></span><span class="stub">TICKET</span></button>
+        <button data-mode="online"><span class="mi">🌐</span><span class="mt">온라인 방<small>각자 기기로 대결</small></span><span class="stub">TICKET</span></button>
+      </div>
+      <button class="link-btn" id="rulesBtn1">📖 규칙 보기</button>
+    </div>
+
+    <!-- 2단계: 고른 방식에 필요한 것만 -->
+    <div id="step2" class="hidden">
+      <div class="step-head">
+        <button class="back-btn" id="backBtn">← 뒤로</button>
+        <div class="step-title" id="stepTitle"></div>
+      </div>
+
+      <div class="teams">
+        <div class="team-box">
+          <div class="tag"><span>원정팀 · 선공</span><span class="cpu-badge" id="cpuTag0"></span></div>
+          <div class="name-row"><button class="color-dot" id="dot0" title="팀 색 바꾸기"></button><input id="name0" maxlength="10" value="블루 웨일즈"></div>
+        </div>
+        <div class="team-box">
+          <div class="tag"><span>홈팀 · 후공</span><span class="cpu-badge" id="cpuTag1"></span></div>
+          <div class="name-row"><button class="color-dot" id="dot1" title="팀 색 바꾸기"></button><input id="name1" maxlength="10" value="레드 폭스"></div>
+        </div>
+      </div>
+      <div class="seg" id="sideSeg">
+        <button data-side="0" class="on">먼저 공격</button>
+        <button data-side="1">나중 공격</button>
+      </div>
+      <div id="levelBox">
+        <div class="sec-title" style="margin-top:14px">컴퓨터 실력</div>
+        <div class="seg" id="levelSeg">
+          <button data-lv="easy">🐣 쉬움<small>숨기는 곳이 뻔해요</small></button>
+          <button data-lv="normal" class="on">⚾ 보통<small>완전 무작위</small></button>
+          <button data-lv="hard">🔥 어려움<small>내 습관을 읽어요</small></button>
+        </div>
+      </div>
+
+      <details class="more" id="moreBox">
+        <summary>⚙️ 경기 설정 <span id="moreSum"></span></summary>
+        <div class="sec-title" style="margin-top:10px">🏟️ 구장 이름</div>
+        <div class="park-row"><input id="parkInput" maxlength="14" placeholder="예: 5학년 1반 드림파크"><button class="park-rand" id="parkRand" title="이름 추천">🎲</button></div>
+        <div class="sec-title" style="margin-top:12px">이닝 수</div>
+        <div class="seg" id="innSeg">
+          <button data-inn="1">1이닝</button>
+          <button data-inn="2">2이닝</button>
+          <button data-inn="3" class="on">3이닝</button>
+          <button data-inn="5">5이닝</button>
+        </div>
+        <div class="toggle-row" style="margin-top:10px">
+          <div class="txt">🌟 추가 규칙: 콜 유어 샷<small>공격마다 1번! 첫 시도에 히트를 찾으면 어디든 홈런</small></div>
+          <div class="switch" id="cysSwitch"></div>
+        </div>
+      </details>
+
+      <div id="onlineSec" class="hidden">
+        <div class="online-box">
+          <button class="btn blue wide" id="createBtn">🏟️ 방 만들기</button>
+          <div class="or">또는 친구 방에 들어가기</div>
+          <div class="join-row"><input id="codeInput" maxlength="4" placeholder="코드 4자리" autocomplete="off"><button class="btn" id="joinBtn">입장</button></div>
+          <div class="sub-note" id="fbNote" style="color:var(--red)"></div>
+        </div>
+      </div>
+
+      <div class="setup-actions" id="setupActions">
+        <button class="btn wide" id="startBtn">⚾ 경기 시작!</button>
+      </div>
+    </div>
+    <div class="credit">made by m00n</div>
+  </div>
+</section>
+
+<!-- ================= 게임 화면 ================= -->
+<section id="game" class="hidden">
+  <div class="topbar">
+    <div class="mini-logo">히트<span>&amp;</span>아웃</div>
+    <button class="icon-btn" id="rulesBtn2">📖 규칙</button>
+    <button class="icon-btn" id="soundBtn">🔊</button>
+    <button class="icon-btn" id="fsBtn">⛶</button>
+    <button class="icon-btn" id="homeBtn">🏠</button>
+  </div>
+
+  <div class="board">
+    <div class="board-title">⚾ <span id="parkTitle">SCOREBOARD</span> ⚾</div>
+    <table id="scoreTable"></table>
+  </div>
+
+  <div class="main">
+    <div class="field-wrap">
+      <div class="field" id="field">
+        <svg class="bg" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <defs>
+            <pattern id="crowd" width="3" height="2.4" patternUnits="userSpaceOnUse">
+              <rect width="3" height="2.4" fill="#1a2436"/>
+              <rect x=".3" y=".5" width="2.4" height="1.5" rx=".5" fill="#2c4a7c"/>
+            </pattern>
+            <pattern id="crowd2" width="3" height="2.4" patternUnits="userSpaceOnUse">
+              <rect width="3" height="2.4" fill="#161f30"/>
+              <rect x=".3" y=".5" width="2.4" height="1.5" rx=".5" fill="#7a2f3a"/>
+            </pattern>
+            <pattern id="mow" width="100" height="8" patternUnits="userSpaceOnUse">
+              <rect width="100" height="4" fill="#2f9a4a"/><rect y="4" width="100" height="4" fill="#288a41"/>
+            </pattern>
+            <pattern id="mowIn" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="3" height="6" fill="#2f9a4a"/><rect x="3" width="3" height="6" fill="#2a8e44"/>
+            </pattern>
+            <radialGradient id="dirtG" cx="50%" cy="60%" r="60%">
+              <stop offset="0" stop-color="#d4975e"/><stop offset="1" stop-color="#b97b45"/>
+            </radialGradient>
+            <radialGradient id="lampL" cx="0%" cy="0%" r="70%"><stop offset="0" stop-color="#fff8d8" stop-opacity=".35"/><stop offset="1" stop-color="#fff8d8" stop-opacity="0"/></radialGradient>
+            <radialGradient id="lampR" cx="100%" cy="0%" r="70%"><stop offset="0" stop-color="#fff8d8" stop-opacity=".35"/><stop offset="1" stop-color="#fff8d8" stop-opacity="0"/></radialGradient>
+            <clipPath id="fieldClip"><path d="M50 99 L1 50 Q50 -22 99 50 Z"/></clipPath>
+          </defs>
+          <rect width="100" height="100" fill="url(#crowd)"/>
+          <path d="M0 0 H100 V30 Q50 -8 0 30 Z" fill="url(#crowd2)" opacity=".9"/>
+          <path d="M50 99 L1 50 Q50 -22 99 50 Z" fill="#1d5e34" stroke="#0f3d22" stroke-width="2.2"/>
+          <path d="M1.8 49.2 Q50 -20.5 98.2 49.2" fill="none" stroke="#ffd23f" stroke-width=".5"/>
+          <g clip-path="url(#fieldClip)">
+            <path d="M50 97 L3 50 Q50 -18 97 50 Z" fill="#a8703f"/>
+            <path d="M50 94 L6 50 Q50 -12 94 50 Z" fill="url(#mow)"/>
+            <path d="M50 93 L13 56 A37 37 0 0 1 87 56 Z" fill="url(#dirtG)"/>
+            <polygon points="50,76.5 71.5,54 50,31.5 28.5,54" fill="url(#mowIn)"/>
+            <circle cx="50" cy="82" r="7.5" fill="url(#dirtG)"/>
+            <line x1="50" y1="82" x2="0" y2="32" stroke="#fff" stroke-width=".55"/>
+            <line x1="50" y1="82" x2="100" y2="32" stroke="#fff" stroke-width=".55"/>
+            <polyline points="78,52 50,22 22,52" fill="none" stroke="#fff" stroke-width=".35" stroke-opacity=".55"/>
+            <circle cx="50" cy="53" r="4.6" fill="#c98b55" stroke="#b07440" stroke-width=".4"/>
+            <rect x="48.4" y="52.5" width="3.2" height=".9" fill="#fff"/>
+            <rect x="43.3" y="78.5" width="3.6" height="6" fill="none" stroke="#fff" stroke-width=".35"/>
+            <rect x="53.1" y="78.5" width="3.6" height="6" fill="none" stroke="#fff" stroke-width=".35"/>
+            <circle cx="31" cy="86" r="2" fill="#b97b45" stroke="#fff" stroke-width=".3"/>
+            <circle cx="69" cy="86" r="2" fill="#b97b45" stroke="#fff" stroke-width=".3"/>
+          </g>
+          <rect x="76.3" y="50.3" width="3.4" height="3.4" fill="#fff" transform="rotate(45 78 52)"/>
+          <rect x="48.3" y="20.3" width="3.4" height="3.4" fill="#fff" transform="rotate(45 50 22)"/>
+          <rect x="20.3" y="50.3" width="3.4" height="3.4" fill="#fff" transform="rotate(45 22 52)"/>
+          <polygon points="48.3,81 51.7,81 51.7,82.7 50,84.2 48.3,82.7" fill="#fff"/>
+          <line x1="2.5" y1="49" x2="2.5" y2="40" stroke="#ffd23f" stroke-width=".9"/>
+          <line x1="97.5" y1="49" x2="97.5" y2="40" stroke="#ffd23f" stroke-width=".9"/>
+          <rect x="6" y="92" width="22" height="5" rx="1.5" fill="#0d1522" stroke="#3a4a63" stroke-width=".4"/>
+          <rect x="72" y="92" width="22" height="5" rx="1.5" fill="#0d1522" stroke="#3a4a63" stroke-width=".4"/>
+          <g font-family="Pretendard Variable, sans-serif" font-size="2.3" font-weight="700" text-anchor="middle" fill="#fff" fill-opacity=".85">
+            <text x="50" y="13.6" id="parkFence">★ m00n BALLPARK ★</text>
+            <text x="22" y="27" transform="rotate(-38 22 27)">400ft</text>
+            <text x="78" y="27" transform="rotate(38 78 27)">400ft</text>
+          </g>
+          <g font-family="Pretendard Variable, sans-serif" font-weight="500" font-size="3.2" fill="#fff" fill-opacity=".9" text-anchor="middle">
+            <text x="78" y="64">1루</text><text x="50" y="34.5">2루</text><text x="22" y="64">3루</text><text x="61.5" y="90">홈</text>
+          </g>
+          <rect width="100" height="100" fill="url(#lampL)"/>
+          <rect width="100" height="100" fill="url(#lampR)"/>
+        </svg>
+        <div class="light l"></div><div class="light r"></div>
+        <div class="hint-chip" id="hintChip"></div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <div class="bug" id="bug"></div>
+        <div class="inning-line" style="margin-top:10px">
+          <div class="inn hidden" id="innLabel">1회 초</div><span></span>
+          <div class="cys-token hidden" id="cysBox">
+            <span id="cysTxt">콜 유어 샷</span>
+            <div class="cys-coin" id="cysCoin"><div class="ci">
+              <div class="cf"><svg viewBox="0 0 50 50"><polygon points="25,2 31,17 47,17 34,27 39,44 25,34 11,44 16,27 3,17 19,17" fill="#ffd23f" stroke="#fff" stroke-width="2"/><text x="25" y="31" text-anchor="middle" font-family="Pretendard Variable, sans-serif" font-weight="700" font-size="11" fill="#7a3d00">HR</text></svg></div>
+              <div class="cb"><svg viewBox="0 0 50 50"><polygon points="25,2 31,17 47,17 34,27 39,44 25,34 11,44 16,27 3,17 19,17" fill="#24406a" stroke="#6f8fbf" stroke-width="2"/></svg></div>
+            </div></div>
+          </div>
+        </div>
+        <div class="roles" id="roles"></div>
+        <div class="outs" style="margin-top:10px">
+          <span class="lbl">OUT</span>
+          <div class="lamp" id="l0"></div><div class="lamp" id="l1"></div><div class="lamp" id="l2"></div>
+        </div>
+      </div>
+      <div class="card action" id="action"></div>
+      <div class="card log"><h4>📻 경기 중계</h4><ul id="log"></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 오버레이들 ================= -->
+<div class="overlay handoff hidden" id="handoff">
+  <div class="box">
+    <div class="eye" id="hoEye">🙈</div>
+    <div class="big" id="hoBig"></div>
+    <div class="msg" id="hoMsg"></div>
+    <button class="btn" id="hoBtn">준비 완료</button>
+  </div>
+</div>
+
+<div class="overlay handoff hidden" id="lobby">
+  <div class="box">
+    <div class="eye">🏟️</div>
+    <div class="msg" style="margin-bottom:6px">방 코드</div>
+    <div class="big code" id="lbCode"></div>
+    <div class="msg" id="lbMsg"></div>
+    <button class="btn ghost" id="lbCancel">나가기</button>
+  </div>
+</div>
+
+<div class="overlay banner hidden" id="banner"><div class="b-in"><div class="b-main" id="bMain"></div><div class="b-sub" id="bSub"></div></div></div>
+
+<div class="overlay modal hidden" id="rules">
+  <div class="box">
+    <h2>📖 히트 & 아웃 규칙</h2>
+    <p>야구에서 영감을 받은 2인 게임이에요. 공 대신 <b>숨겨진 토큰</b>으로 승부해요. 3이닝 동안 점수를 더 많이 낸 팀이 이겨요!</p>
+    <h3>① 투수: 토큰 숨기기</h3>
+    <p>투수는 <b>히트 토큰 1개</b>와 <b>아웃 토큰 3개</b>를 1루·2루·3루·홈에 하나씩 숨겨요. 화면에서는 히트를 숨길 베이스 하나만 고르면 나머지는 자동으로 아웃이 돼요. 타자가 어디를 열지 예상해서 피해 숨기세요!</p>
+    <h3>② 타자: 히트 찾기</h3>
+    <ul>
+      <li>커버를 하나씩 열어요. <b>아웃</b>이 나오면 아웃카운트에 불이 하나 켜지고, 히트를 찾을 때까지 계속 열어요.</li>
+      <li><b>히트</b>를 찾으면 그 토큰이 있던 베이스까지 진루해요. (1루=1루타, 2루=2루타, 3루=3루타)</li>
+      <li><b>홈</b>에서 히트를 찾으면 <b>홈런!</b> 타자와 모든 주자가 들어와 점수를 얻어요.</li>
+      <li>안타나 홈런이 나오면 다시 ①번으로 돌아가요.</li>
+    </ul>
+    <h3>③ 주자의 진루</h3>
+    <ul>
+      <li><b>아웃카운트가 없을 때</b> (불 3개 모두 꺼짐): 주자들도 타자와 <b>같은 거리만큼</b> 진루해요.</li>
+      <li><b>아웃카운트가 있을 때</b> (불 1~2개 켜짐): 주자들은 타자나 다른 주자에게 <b>밀려날 때만</b> 진루해요.</li>
+    </ul>
+    <div class="ex">예) 2루·3루에 주자, 아웃 1개, 타자가 2루타 → 2루 주자는 3루로 밀리고, 3루 주자는 홈으로 밀려서 1점!</div>
+    <h3>④ 공수교대 · 경기 끝</h3>
+    <p>아웃 불 3개가 모두 켜지면 공수교대! 3이닝이 끝나면 점수가 높은 팀이 이겨요. 동점이면 <b>연장전(EX)</b>: 두 팀 모두 <b>노아웃, 2루에 주자 1명</b>을 둔 채로 시작해요.</p>
+    <h3>🌟 추가 규칙: 콜 유어 샷</h3>
+    <p>공격을 시작할 때 타자는 HR 토큰을 받아요. 투수가 토큰을 숨기기 <b>전에</b> 선언할 수 있고(공격 1번에 한 번), <b>첫 번째 시도</b>에 히트를 찾으면 위치와 상관없이 <b>홈런</b>! 실패하면 아웃이 하나 켜지고 원래 규칙대로 계속해요.</p>
+    <div style="text-align:right;margin-top:16px"><button class="btn" id="rulesClose">알겠어요!</button></div>
+  </div>
+</div>
+
+<div class="overlay modal hidden" id="endModal">
+  <div class="box endbox">
+    <div class="trophy">🏆</div>
+    <div class="win" id="endWin"></div>
+    <div class="fs" id="endScore"></div>
+    <div class="row">
+      <button class="btn" id="againBtn">🔁 다시 하기</button>
+      <button class="btn blue" id="toSetupBtn">🏠 처음으로</button>
+    </div>
+  </div>
+</div>
+<canvas id="confetti" class="hidden"></canvas>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+/* =========================================================
+   히트 & 아웃 웹앱 — made by m00n
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const COLORS = ['#3d8bff','#ff5a5f','#22c55e','#f59e0b','#a855f7','#ec4899','#14b8a6','#94a3b8'];
+const HITNAME = {1:'1루타',2:'2루타',3:'3루타',4:'홈런'};
+const BASENAME = ['1루','2루','3루','홈'];
+const EUN = i => BASENAME[i]+(i===3?'은':'는');
+// 커버(토큰) 위치: 1루, 2루, 3루, 홈
+const COVERPOS = [[78,52],[50,22],[22,52],[50,82]];
+// 주자 위치: 0=타석, 1~3=베이스, 4=득점(홈)
+const RUNPOS = {0:[37,85],1:[89,47],2:[63,19],3:[11,47],4:[50,90]};
+
+const settings = { mode:'cpu', names:['블루 웨일즈','레드 폭스'], colors:['#3d8bff','#ff5a5f'], mySide:0, innings:3, cys:false, level:'normal', park:'m00n BALLPARK' };
+let S = null;          // 게임 상태
+let gameId = 0;        // 진행 중 비동기 흐름 무효화용
+
+/* ---------------- 사운드 ---------------- */
+let AC = null, muted = false;
+function ac(){ if(!AC) AC = new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); return AC; }
+function tone(f,d=.12,type='sine',v=.14,delay=0){
+  if(muted) return; try{
+  const a=ac(), t=a.currentTime+delay, o=a.createOscillator(), g=a.createGain();
+  o.type=type; o.frequency.setValueAtTime(f,t); g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t+d+.03);}catch(e){}
+}
+function crack(){
+  if(muted) return; try{
+  const a=ac(), len=a.sampleRate*.12, buf=a.createBuffer(1,len,a.sampleRate), d=buf.getChannelData(0);
+  for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,4);
+  const s=a.createBufferSource(), f=a.createBiquadFilter(), g=a.createGain();
+  f.type='highpass'; f.frequency.value=900; g.gain.value=.6; s.buffer=buf; s.connect(f).connect(g).connect(a.destination); s.start();}catch(e){}
+}
+const crowd={node:null,gain:null,
+  start(){ if(this.node||muted) return; try{ const a=ac(), len=a.sampleRate*2, buf=a.createBuffer(1,len,a.sampleRate), d=buf.getChannelData(0);
+    let last=0; for(let i=0;i<len;i++){ last=(last+0.02*(Math.random()*2-1))/1.02; d[i]=last*3.5; }
+    const src=a.createBufferSource(); src.buffer=buf; src.loop=true;
+    const f=a.createBiquadFilter(); f.type='bandpass'; f.frequency.value=700; f.Q.value=.6;
+    const g=a.createGain(); g.gain.value=.05; src.connect(f).connect(g).connect(a.destination); src.start();
+    this.node=src; this.gain=g; }catch(e){} },
+  stop(){ try{ this.node&&this.node.stop(); }catch(e){} this.node=null; this.gain=null; },
+  roar(level=.35,dur=2.2){ if(!this.gain||muted) return; const a=ac(), t=a.currentTime, g=this.gain.gain;
+    g.cancelScheduledValues(t); g.setValueAtTime(g.value,t); g.linearRampToValueAtTime(level,t+.25); g.linearRampToValueAtTime(.05,t+dur); },
+  groan(){ this.roar(.12,1.1); }
+};
+let voiceOn=false;
+function say(txt){
+  if(muted||!voiceOn||!window.speechSynthesis) return;
+  try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(txt); u.lang='ko-KR'; u.rate=1.15; u.pitch=1.1; speechSynthesis.speak(u);}catch(e){}
+}
+const sfx = {
+  organ(){ [392,523,659,784,0,659,784].forEach((f,i)=>{ if(f){ tone(f,.18,'square',.05,i*.16); tone(f/2,.18,'triangle',.06,i*.16);} }); },
+  charge(){ [523,523,523,698,0,523,698].forEach((f,i)=>{ if(f) tone(f,.14,'square',.06,i*.13); }); },
+  mitt(){ tone(120,.06,'square',.15); crack(); },
+  flip(){ tone(520,.07,'triangle',.12); tone(780,.06,'triangle',.08,.05); },
+  place(){ tone(330,.05,'square',.06); },
+  out(){ tone(200,.22,'sawtooth',.11); tone(140,.3,'sawtooth',.09,.12); },
+  hit(){ crack(); tone(880,.12,'square',.07,.06); tone(1175,.16,'square',.07,.14); },
+  hr(){ crack(); [523,659,784,1047,1319].forEach((f,i)=>tone(f,.28,'triangle',.14,.1+i*.11)); },
+  step(){ tone(260,.04,'triangle',.06); },
+  score(){ tone(988,.08,'square',.08); tone(1319,.18,'square',.08,.08); },
+  side(){ tone(440,.15,'triangle',.1); tone(330,.25,'triangle',.1,.15); },
+  star(){ [784,988,1175,1568].forEach((f,i)=>tone(f,.15,'sine',.12,i*.07)); },
+  win(){ [523,523,659,784,659,784,1047].forEach((f,i)=>tone(f,.3,'triangle',.14,i*.16)); }
+};
+
+/* ---------------- 시작 화면 ---------------- */
+function renderChips(){
+  [0,1].forEach(t=>{ const d=$('#dot'+t); d.style.background=settings.colors[t];
+    d.onclick=()=>{ let i=COLORS.indexOf(settings.colors[t]);
+      do{ i=(i+1)%COLORS.length; }while(COLORS[i]===settings.colors[1-t]);
+      settings.colors[t]=COLORS[i]; renderChips(); }; });
+}
+let setupStep=1;
+function renderSetup(){
+  $('#step1').classList.toggle('hidden',setupStep!==1);
+  $('#step2').classList.toggle('hidden',setupStep!==2);
+  const m=settings.mode, on=m==='online';
+  $('#stepTitle').textContent = {cpu:'🤖 컴퓨터와 대결',local:'👥 둘이서 한 기기',online:'🌐 온라인 방'}[m];
+  document.querySelectorAll('#sideSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.side===settings.mySide));
+  document.querySelectorAll('#innSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.inn===settings.innings));
+  $('#sideSeg').classList.toggle('hidden',m==='local');
+  $('#levelBox').classList.toggle('hidden',m!=='cpu');
+  document.querySelectorAll('#levelSeg button').forEach(b=>b.classList.toggle('on',b.dataset.lv===settings.level));
+  $('#sideSeg').children[0].textContent = on?'내가 먼저 공격 (방 만들 때)':'내가 먼저 공격';
+  $('#sideSeg').children[1].textContent = on?'내가 나중 공격 (방 만들 때)':'내가 나중 공격';
+  $('#onlineSec').classList.toggle('hidden',!on);
+  $('#setupActions').classList.toggle('hidden',on);
+  document.querySelectorAll('.team-box').forEach((b,i)=>b.classList.toggle('hidden', on && i!==settings.mySide));
+  $('.teams').style.gridTemplateColumns = on ? '1fr' : '';
+  $('#cysSwitch').classList.toggle('on',settings.cys);
+  $('#moreSum').textContent = `${settings.park} · ${settings.innings}이닝 · 콜 유어 샷 ${settings.cys?'켬':'끔'}`;
+  if(document.activeElement!==$('#parkInput')) $('#parkInput').value=settings.park;
+  $('#fbNote').textContent = on && !FIREBASE_CONFIG.databaseURL ? 'Firebase 설정이 아직 없어서 온라인 방을 쓸 수 없어요.' : '';
+  [0,1].forEach(t=>{ $('#cpuTag'+t).textContent = m==='cpu' ? (t===settings.mySide?'🙋 나':'🤖 컴퓨터') : (on?'🙋 내 팀':''); });
+  renderChips();
+}
+document.querySelectorAll('#modeSeg button').forEach(b=>b.onclick=()=>{settings.mode=b.dataset.mode;setupStep=2;renderSetup();});
+$('#backBtn').onclick=()=>{setupStep=1;renderSetup();};
+document.querySelectorAll('#sideSeg button').forEach(b=>b.onclick=()=>{settings.mySide=+b.dataset.side;renderSetup();});
+const PARK_IDEAS=['드림 볼파크','하늘빛 구장','별빛 스타디움','무지개 필드','번개 볼파크','우리반 챔피언스 필드','은하수 구장','햇살 스타디움','꿈나무 야구장','홈런 파크'];
+$('#parkInput').addEventListener('input',e=>{ settings.park=e.target.value.trim()||'m00n BALLPARK'; $('#moreSum').textContent=`${settings.park} · ${settings.innings}이닝 · 콜 유어 샷 ${settings.cys?'켬':'끔'}`; });
+$('#parkRand').onclick=()=>{ let n; do{ n=PARK_IDEAS[Math.floor(Math.random()*PARK_IDEAS.length)]; }while(n===settings.park); settings.park=n; $('#parkInput').value=n; renderSetup(); };
+function applyPark(){
+  const name=settings.park||'m00n BALLPARK';
+  const f=$('#parkFence'); f.textContent=`★ ${name} ★`;
+  f.setAttribute('font-size', Math.min(2.6, 34/(name.length+4)).toFixed(2));
+  $('#parkTitle').textContent=name;
+}
+document.querySelectorAll('#levelSeg button').forEach(b=>b.onclick=()=>{settings.level=b.dataset.lv;renderSetup();});
+document.querySelectorAll('#innSeg button').forEach(b=>b.onclick=()=>{settings.innings=+b.dataset.inn;renderSetup();});
+$('#cysSwitch').onclick=()=>{settings.cys=!settings.cys;renderSetup();};
+$('#rulesBtn1').onclick=$('#rulesBtn2').onclick=()=>$('#rules').classList.remove('hidden');
+$('#rulesClose').onclick=()=>$('#rules').classList.add('hidden');
+$('#startBtn').onclick=()=>{ ac(); startGame(); };
+$('#soundBtn').onclick=()=>{ muted=!muted; $('#soundBtn').textContent=muted?'🔇':'🔊'; if(muted){ crowd.stop(); try{speechSynthesis.cancel();}catch(e){} } else if(S) crowd.start(); };
+$('#fsBtn').onclick=()=>{ if(!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); };
+$('#homeBtn').onclick=()=>{ if(confirm(settings.mode==='online'?'방에서 나갈까요?':'경기를 그만두고 처음 화면으로 갈까요?')) toSetup(); };
+$('#againBtn').onclick=()=>{ $('#endModal').classList.add('hidden'); if(settings.mode==='online') NET.ref.child('gameNo').transaction(n=>(n||0)+1); else startGame(); };
+$('#toSetupBtn').onclick=()=>{ $('#endModal').classList.add('hidden'); toSetup(); };
+
+function toSetup(){ crowd.stop(); try{speechSynthesis.cancel();}catch(e){} leaveRoom(); gameId++; S=null; hideOverlays(); $('#game').classList.add('hidden'); $('#setup').classList.remove('hidden'); renderSetup(); }
+function hideOverlays(){ ['#handoff','#banner','#endModal'].forEach(s=>$(s).classList.add('hidden')); $('#confetti').classList.add('hidden'); }
+
+/* ---------------- 헬퍼 ---------------- */
+const bt = () => S.half===0 ? 0 : 1;           // 공격팀
+const pt = () => 1 - bt();                       // 수비(투수)팀
+const nm = t => settings.names[t];
+const col = t => settings.colors[t];
+const isCpu = t => settings.mode==='cpu' && t!==settings.mySide;
+const canAct = t => settings.mode==='local' || t===settings.mySide;   // 이 기기에서 조작 가능?
+const LVNAME={easy:'쉬움',normal:'보통',hard:'어려움'};
+const meTag = t => isCpu(t)?` 🤖<small style="font-size:.7em;opacity:.75">${LVNAME[settings.level]}</small>`:(settings.mode==='online'&&t===settings.mySide?' (나)':'');
+const total = t => S.score[t].reduce((a,b)=>a+(b||0),0);
+const isExtra = () => S.inning > settings.innings;
+function alive(id){ return id===gameId && S; }
+
+function pawnSVG(color, kind){
+  return `<svg viewBox="0 0 40 54">
+    <ellipse cx="20" cy="51" rx="13" ry="3" fill="rgba(0,0,0,.35)"/>
+    <path d="M7 49 Q7 26 20 26 Q33 26 33 49 Z" fill="${color}" stroke="#fff" stroke-width="2.2"/>
+    <circle cx="20" cy="16" r="9" fill="#ffd9b3" stroke="#fff" stroke-width="2.2"/>
+    <path d="M10.5 15 Q10.5 5.5 20 5.5 Q29.5 5.5 29.5 15 Z" fill="${color}" stroke="#fff" stroke-width="1.6"/>
+    <rect x="27" y="12.5" width="8" height="3" rx="1.5" fill="${color}" stroke="#fff" stroke-width="1"/>
+    ${kind==='batter'?'<line x1="31" y1="36" x2="38" y2="6" stroke="#d9984f" stroke-width="4" stroke-linecap="round"/>':''}
+    ${kind==='pitcher'?'<circle cx="34" cy="36" r="5.5" fill="#8b5a2b" stroke="#fff" stroke-width="1.5"/>':''}
+  </svg>`;
+}
+const HIT_ICON = `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#fff" stroke="#d9d9d9" stroke-width="1.5"/><path d="M9 9 Q15 20 9 31" fill="none" stroke="#e03a3f" stroke-width="2" stroke-dasharray="2.5 2"/><path d="M31 9 Q25 20 31 31" fill="none" stroke="#e03a3f" stroke-width="2" stroke-dasharray="2.5 2"/></svg>`;
+const MITT = `<svg viewBox="0 0 60 60" style="width:100%;height:100%">
+  <path d="M30 3 C47 3 57 15 57 30 C57 47 45 57 30 57 C14 57 4 47 4 34 C4 27 7 23 11 22 C10 12 18 3 30 3Z" fill="#b8682e" stroke="#4e260d" stroke-width="2"/>
+  <path d="M30 6.5 C45 6.5 53.5 17 53.5 30 C53.5 45 43 53.5 30 53.5 C16 53.5 7.5 45 7.5 34" fill="none" stroke="#f3d9a6" stroke-width="1" stroke-dasharray="2 2.2"/>
+  <path d="M11 22 C15 27 15 34 10 40" stroke="#4e260d" stroke-width="1.6" fill="none"/>
+  <circle cx="32" cy="32" r="14.5" fill="#cf8a4c" stroke="#7a3f18" stroke-width="1.5"/>
+  <path d="M19 9 L23 14 M25 6.5 L28 12 M32 6 L33 11.5 M39 7.5 L37.5 12.5 M45 11 L42 15" stroke="#3d1d09" stroke-width="2.2" stroke-linecap="round"/>
+  <text x="32" y="38.5" text-anchor="middle" font-family="Pretendard Variable, sans-serif" font-weight="800" font-size="17" fill="#fff4de">?</text>
+</svg>`;
+const OUT_ICON = `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#e2e6ee"/><path d="M13 13 L27 27 M27 13 L13 27" stroke="#2a3348" stroke-width="5" stroke-linecap="round"/></svg>`;
+
+function umpCall(txt){
+  const d=document.createElement('div'); d.className='ump'; d.textContent=txt; $('#field').appendChild(d); setTimeout(()=>d.remove(),1000);
+}
+function swing(){ const b=$('#batterPawn'); if(!b) return; b.classList.remove('swing'); void b.offsetWidth; b.classList.add('swing'); }
+function windup(){ const p=$('#pitcherPawn'); if(!p) return; p.classList.remove('windup'); void p.offsetWidth; p.classList.add('windup'); }
+async function flyBall(n){
+  const f=$('#field'), ball=document.createElement('div'); ball.className='ball'; f.appendChild(ball);
+  const from=[50,80];
+  const T={1:[[82,40],[18,42]],2:[[70,16],[30,16]],3:[[90,22],[10,22]],4:[[30,-8],[50,-10],[70,-8]]}[n];
+  const to=T[(S.inning+total(0)+total(1)+S.reveals)%T.length];
+  const mid=[(from[0]+to[0])/2,(from[1]+to[1])/2 - (n===4?28:n*6)];
+  const big = n===4?3.2:1.6+n*.3;
+  try{
+    const anim=ball.animate([
+      {left:from[0]+'%',top:from[1]+'%',transform:'translate(-50%,-50%) scale(1)'},
+      {left:mid[0]+'%',top:mid[1]+'%',transform:`translate(-50%,-50%) scale(${big})`,offset:.5},
+      {left:to[0]+'%',top:to[1]+'%',transform:`translate(-50%,-50%) scale(${n===4?.6:1})`,opacity:n===4?0:1}
+    ],{duration:n===4?1100:750,easing:'ease-out',fill:'forwards'});
+    if(n===4){ const fl=document.createElement('div'); fl.className='flash'; f.appendChild(fl); setTimeout(()=>fl.remove(),900); }
+    await anim.finished;
+  }catch(e){}
+  setTimeout(()=>ball.remove(), n===4?0:500);
+}
+function floatText(x,y,txt,color='#fff'){
+  const d=document.createElement('div'); d.className='float-txt'; d.textContent=txt; d.style.left=x+'%'; d.style.top=y+'%'; d.style.color=color;
+  $('#field').appendChild(d); setTimeout(()=>d.remove(),1200);
+}
+function log(html){
+  S.log.unshift(html); S.log=S.log.slice(0,30);
+  $('#log').innerHTML = S.log.map(l=>`<li>${l}</li>`).join('');
+}
+const teamTag = t => `<b style="color:${col(t)}">${nm(t)}</b>`;
+
+/* ---------------- 오버레이 ---------------- */
+function handoff(big, msg, btn='준비 완료', eye='🙈'){
+  return new Promise(res=>{
+    $('#hoEye').textContent=eye; $('#hoBig').innerHTML=big; $('#hoMsg').innerHTML=msg; $('#hoBtn').textContent=btn;
+    $('#handoff').classList.remove('hidden');
+    $('#hoBtn').onclick=()=>{ $('#handoff').classList.add('hidden'); ac(); res(); };
+  });
+}
+async function banner(main, sub='', cls=''){
+  const b=$('#banner'); b.className='overlay banner '+cls;
+  $('#bMain').textContent=main; $('#bSub').textContent=sub;
+  const inn=b.querySelector('.b-in'); inn.style.animation='none'; inn.offsetHeight; inn.style.animation='';
+  await sleep(1350); b.classList.add('hidden');
+}
+
+/* ---------------- 렌더링 ---------------- */
+function renderScore(){
+  if(S && $('#bug')) renderBug();
+  const N=settings.innings, hasEx=S.score.some(r=>r.length>N);
+  let h=`<tr><th></th><th style="text-align:left;padding-left:10px">TEAM</th>`;
+  for(let i=1;i<=N;i++) h+=`<th>${i}</th>`;
+  h+=`<th>EX</th><th>R</th></tr>`;
+  [0,1].forEach(t=>{
+    h+=`<tr><td class="bat-arrow">${S.phase!=='over'&&bt()===t?'▶':''}</td><td class="team"><i style="background:${col(t)}"></i>${nm(t)}${meTag(t)}</td>`;
+    for(let i=0;i<N;i++){
+      const v=S.score[t][i]; const now = S.inning-1===i && bt()===t && S.phase!=='over';
+      h+=`<td class="${now?'now':''}">${v==null?'':v}</td>`;
+    }
+    const ex = S.score[t].slice(N); const exNow = isExtra() && bt()===t && S.phase!=='over';
+    h+=`<td class="${exNow?'now':''}">${hasEx&&ex.some(v=>v!=null)?ex.reduce((a,b)=>a+(b||0),0):''}</td>`;
+    h+=`<td class="total">${total(t)}</td></tr>`;
+  });
+  $('#scoreTable').innerHTML=h;
+}
+function renderBug(){
+  const occ=[1,2,3].map(b=>S.runners.some(r=>r.pos===b));
+  const base=(x,y,on)=>`<rect x="${x-5}" y="${y-5}" width="10" height="10" transform="rotate(45 ${x} ${y})" fill="${on?'#ffc14d':'#2b3a52'}" stroke="${on?'#fff3c4':'#56698a'}" stroke-width="1.4"/>`;
+  $('#bug').innerHTML=`
+    <div class="inn"><span class="tri">${S.half?'▼':'▲'}</span>${S.inning}<small>${isExtra()?'연장':(S.half?'말':'초')}</small></div>
+    <div class="tm">${[0,1].map(t=>`<div class="${bt()===t&&S.phase!=='over'?'at':''}"><i style="background:${col(t)}"></i><span>${nm(t)}</span><b>${total(t)}</b></div>`).join('')}</div>
+    <div class="dia"><svg viewBox="0 0 46 34">${base(23,8,occ[1])}${base(36,20,occ[0])}${base(10,20,occ[2])}</svg>
+      <div class="odots">${[0,1,2].map(i=>`<i class="${i<S.outs?'on':''}"></i>`).join('')}</div></div>`;
+}
+function renderInfo(){
+  renderBug();
+  $('#innLabel').textContent = (isExtra()?`연장 ${S.inning}회 `:`${S.inning}회 `) + (S.half?'말':'초');
+  $('#roles').innerHTML = `
+    <div class="role"><span class="lbl">공격 ⚾ 타자</span><span class="dot" style="background:${col(bt())}"></span>${nm(bt())}${meTag(bt())}</div>
+    <div class="role"><span class="lbl">수비 🧢 투수</span><span class="dot" style="background:${col(pt())}"></span>${nm(pt())}${meTag(pt())}</div>`;
+  for(let i=0;i<3;i++) $('#l'+i).classList.toggle('on', i<S.outs);
+  $('#cysBox').classList.toggle('hidden',!settings.cys);
+  $('#cysCoin').classList.toggle('used', !S.cysAvail);
+  $('#cysTxt').textContent = S.cysDeclared ? '선언 중!' : (S.cysAvail ? '콜 유어 샷' : '사용함');
+  $('#hintChip').innerHTML = S.outs===0
+    ? '노아웃: 안타가 나오면 주자도 <b>타자만큼</b> 진루'
+    : `${S.outs}아웃: 주자는 <b>밀려날 때만</b> 진루`;
+}
+function renderPawns(){
+  // 투수 & 타자
+  let p=$('#pitcherPawn');
+  if(!p){ p=document.createElement('div'); p.id='pitcherPawn'; p.className='pawn big'; $('#field').appendChild(p);
+    p.style.left='50%'; p.style.top='50%'; }
+  p.innerHTML=pawnSVG(col(pt()),'pitcher');
+  let b=$('#batterPawn');
+  if(!b){ b=document.createElement('div'); b.id='batterPawn'; b.className='pawn big'; $('#field').appendChild(b); }
+  b.style.left=RUNPOS[0][0]+'%'; b.style.top=RUNPOS[0][1]+'%';
+  b.innerHTML=pawnSVG(col(bt()),'batter');
+  b.style.opacity = S.phase==='resolving' ? 0 : 1;
+}
+function renderAll(){ renderScore(); renderInfo(); renderPawns(); renderAction(); }
+
+function renderAction(){
+  const A=$('#action'); const B=bt(), P=pt();
+  const think = `<span class="thinking"><i></i><i></i><i></i></span>`;
+  if(!S){A.innerHTML='';return;}
+  if(S.phase==='ready'){
+    if(isCpu(B)){ A.innerHTML=`<div class="prompt">🤖 ${teamTag(B)} 타자가 타석에 들어서요${think}</div>`; return; }
+    if(!canAct(B)){ A.innerHTML=`<div class="prompt">⏳ ${teamTag(B)} 타자가 준비 중이에요${think}</div><div class="sub">상대가 '투구 받기'를 누르면 내가 토큰을 숨겨요.</div>`; return; }
+    const local = settings.mode==='local';
+    A.innerHTML=`
+      <div class="prompt">⚾ ${teamTag(B)} 타석!</div>
+      <div class="sub">${local?`버튼을 누르면 ${teamTag(P)} 투수가 토큰을 숨겨요. 타자는 잠깐 눈을 감아요!`:'투수가 토큰을 숨기면 커버를 열어 히트를 찾으세요.'}</div>
+      ${S.cysAvail?`<button class="btn star wide" id="cysBtn">🌟 콜 유어 샷 선언하고 시작</button>`:''}
+      <button class="btn wide" id="goPitch">투구 받기 ▶</button>`;
+    $('#goPitch').onclick=()=>act('pitch',false);
+    if(S.cysAvail) $('#cysBtn').onclick=()=>act('pitch',true);
+    return;
+  }
+  if(S.phase==='pitch'){
+    if(isCpu(P)){ A.innerHTML=`<div class="prompt">🤖 ${teamTag(P)} 투수가 토큰을 숨기는 중${think}</div>`; return; }
+    if(!canAct(P)){ A.innerHTML=`<div class="prompt">🙈 ${teamTag(P)} 투수가 토큰을 숨기는 중${think}</div>${S.cysDeclared?'<div class="sub">🌟 콜 유어 샷 선언 완료!</div>':''}`; return; }
+    if(S.choosing){
+      A.innerHTML=`
+        <div class="prompt">🧢 ${teamTag(P)} 투수<br>히트를 숨길 베이스를 누르세요</div>
+        <div class="sub">고르지 않은 세 곳에는 아웃 토큰이 놓여요.${S.cysDeclared?'<br>🌟 타자가 콜 유어 샷을 선언했어요! 첫 번째에 들키면 무조건 홈런!':''}</div>
+        <button class="btn wide" id="hideBtn" ${S.sel<0?'disabled':''}>${S.sel<0?'베이스를 골라 주세요':BASENAME[S.sel]+'에 숨기기 완료 ✔'}</button>`;
+      $('#hideBtn').onclick=()=>confirmPitch();
+    } else A.innerHTML=`<div class="prompt">토큰을 덮는 중…</div>`;
+    return;
+  }
+  if(S.phase==='bat'){
+    const cys = S.cysDeclared && S.reveals===0 ? `<div class="sub">🌟 콜 유어 샷! 첫 번째에 히트를 찾으면 어디든 <b>홈런</b>!</div>`:'';
+    if(isCpu(B)){ A.innerHTML=`<div class="prompt">🤖 ${teamTag(B)} 타자가 고르는 중${think}</div>${cys}`; return; }
+    if(!canAct(B)){ A.innerHTML=`<div class="prompt">👀 ${teamTag(B)} 타자가 히트를 찾는 중${think}</div>${cys}<div class="sub">내가 숨긴 곳: <b>${BASENAME[S.hitBase]}</b></div>`; return; }
+    A.innerHTML=`<div class="prompt">🔍 ${teamTag(B)} 타자<br>커버를 눌러 히트를 찾으세요!</div>${cys}
+      <div class="sub">아웃이 나오면 아웃카운트가 늘어나요. ${3-S.outs}번 더 아웃되면 공수교대!</div>`;
+    return;
+  }
+  if(S.phase==='resolving'){ A.innerHTML=`<div class="prompt">🏃 진루 중…</div>`; return; }
+  A.innerHTML='';
+}
+
+/* ---------------- 커버(토큰) ---------------- */
+function clearCovers(){ document.querySelectorAll('.cover').forEach(c=>c.remove()); }
+function makeCovers(){
+  clearCovers();
+  COVERPOS.forEach(([x,y],i)=>{
+    const c=document.createElement('div'); c.className='cover'; c.dataset.i=i;
+    c.style.left=x+'%'; c.style.top=y+'%';
+    c.innerHTML=`<div class="inner">
+      <div class="face front"><span class="q">${MITT}</span><span class="pv"></span></div>
+      <div class="face back"></div></div>`;
+    c.onclick=()=>onCover(i);
+    $('#field').appendChild(c);
+  });
+}
+function coverEl(i){ return document.querySelector(`.cover[data-i="${i}"]`); }
+async function dropCovers(id){
+  makeCovers(); windup();
+  for(let i=0;i<4;i++){ const c=coverEl(i); c.style.opacity=0; }
+  for(let i=0;i<4;i++){ if(!alive(id))return; const c=coverEl(i); c.style.opacity=''; c.classList.add('drop'); sfx.place(); await sleep(140); }
+  await sleep(300);
+  document.querySelectorAll('.cover').forEach(c=>c.classList.remove('drop'));
+}
+function setBacks(){
+  for(let i=0;i<4;i++){
+    const back=coverEl(i).querySelector('.back'); const hit = i===S.hitBase;
+    back.className='face back '+(hit?'hit':'out');
+    back.innerHTML = hit ? `${HIT_ICON}<b>히트</b>` : `${OUT_ICON}<b>아웃</b>`;
+  }
+}
+function updateChoose(){
+  for(let i=0;i<4;i++){
+    const c=coverEl(i); c.classList.add('choose'); c.classList.toggle('sel',S.sel===i);
+    c.querySelector('.pv').innerHTML = S.sel===i ? `${HIT_ICON}<b style="color:#d22d33">히트</b>` : (S.sel<0?'<b style="color:#5a6170">탭!</b>':`${OUT_ICON}<b style="color:#3a4256">아웃</b>`);
+  }
+}
+function setClickable(on){ document.querySelectorAll('.cover').forEach(c=>c.classList.toggle('clickable',on && !S.revealed[+c.dataset.i])); }
+
+function onCover(i){
+  if(!S) return;
+  if(S.phase==='pitch' && S.choosing && canAct(pt())){ S.sel=i; sfx.place(); updateChoose(); renderAction(); return; }
+  if(S.phase==='bat' && canAct(bt()) && !S.pending && !S.busy && !S.revealed[i]) act('reveal',i);
+}
+
+/* ---------------- 주자 ---------------- */
+function makeRunner(pos){
+  const el=document.createElement('div'); el.className='pawn new';
+  el.innerHTML=pawnSVG(col(bt()),'runner');
+  el.style.left=RUNPOS[pos][0]+'%'; el.style.top=RUNPOS[pos][1]+'%';
+  $('#field').appendChild(el); setTimeout(()=>el.classList.remove('new'),400);
+  return {pos, el};
+}
+function placeRunner(r){ const p=RUNPOS[Math.min(r.pos,4)]; r.el.style.left=p[0]+'%'; r.el.style.top=p[1]+'%'; }
+function clearRunners(){ (S.runners||[]).forEach(r=>r.el.remove()); S.runners=[]; }
+
+/* ---------------- 게임 흐름 ---------------- */
+function startGame(){
+  gameId++;
+  if(settings.mode!=='online') settings.names=[$('#name0').value.trim()||'원정팀', $('#name1').value.trim()||'홈팀'];
+  if(S) clearRunners();
+  document.querySelectorAll('.pawn,.cover').forEach(e=>e.remove());
+  S={ inning:1, half:0, score:[[],[]], outs:0, runners:[], cysAvail:false, cysDeclared:false,
+      phase:'idle', hitBase:-1, revealed:[0,0,0,0], reveals:0, sel:-1, choosing:false, busy:false, pending:false, log:[],
+      hideHist:[], openScore:[0,0,0,0], lastCpuHide:-1 };
+  $('#setup').classList.add('hidden'); $('#game').classList.remove('hidden');
+  hideOverlays(); $('#log').innerHTML='';
+  applyPark();
+  log(`🏟️ <b>${settings.park}</b>에서 플레이볼! ${teamTag(0)} vs ${teamTag(1)} · ${settings.innings}이닝 경기`);
+  crowd.start();
+  const id=gameId; actQueue = startHalf(id).catch(e=>console.error(e));
+}
+
+async function startHalf(id){
+  S.outs=0; clearRunners(); clearCovers();
+  S.cysAvail=settings.cys; S.cysDeclared=false; S.phase='idle';
+  const idx=S.inning-1; if(S.score[bt()][idx]==null) S.score[bt()][idx]=0;
+  // 빈 칸 채우기(연장 인덱스용)
+  renderAll();
+  sfx.side();
+  await banner(isExtra()?`연장 ${S.inning}회 ${S.half?'말':'초'}`:`${S.inning}회 ${S.half?'말':'초'}`, `${nm(bt())} 공격!`);
+  if(!alive(id)) return;
+  log(`<b>${isExtra()?'연장 ':''}${S.inning}회 ${S.half?'말':'초'}</b> — ${teamTag(bt())} 공격 시작`);
+  if(isExtra()){
+    S.runners.push(makeRunner(2));
+    log('연장전 규칙: 노아웃, 2루에 주자 1명을 두고 시작!');
+  }
+  newAtBat(id);
+}
+
+async function newAtBat(id){
+  if(!alive(id)) return;
+  S.phase='ready'; S.cysDeclared=false; S.revealed=[0,0,0,0]; S.reveals=0; S.hitBase=-1; S.sel=-1; S.choosing=false;
+  clearCovers(); renderAll();
+  if(S.runners.some(r=>r.pos>=2)) sfx.charge(); else if(Math.random()<.3) sfx.organ();
+  if(isCpu(bt())){
+    await sleep(900); if(!alive(id)) return;
+    if(S.cysAvail){
+      const pressure = S.runners.length>=2 || S.outs===2;
+      if(settings.level==='hard'){ const pr=guessProbs(); if(Math.max(...pr)>=0.45 || (pressure&&Math.random()<.35)) declareCys(); }
+      else if(settings.level==='normal'){ if(Math.random() < (pressure?0.55:0.2)) declareCys(); }
+    }
+    beginPitch();
+  }
+}
+
+/* ---------------- 컴퓨터 AI ---------------- */
+const rnd = n => Math.floor(Math.random()*n);
+// 사람이 숨긴 기록으로 각 베이스에 히트가 있을 확률 추정 (최근 기록일수록 무겁게)
+function guessProbs(){
+  const w=[1,1,1,1]; const h=S.hideHist;
+  h.forEach((b,k)=>{ w[b]+=Math.pow(0.8,h.length-1-k)*2; });
+  if(h.length){ w[h[h.length-1]]+=0.5; }
+  const sum=w.reduce((a,b)=>a+b,0); return w.map(x=>x/sum);
+}
+function cpuHide(){
+  const lv=settings.level;
+  if(lv==='easy'){ // 같은 곳에 자주 숨김 → 패턴을 찾기 쉬움
+    if(S.lastCpuHide>=0 && Math.random()<.6) return S.lastCpuHide;
+    return Math.random()<.4 ? 3 : rnd(4);  // 홈에도 자주 숨겨 홈런 기회
+  }
+  if(lv==='hard' && Math.random()>.15){
+    // 사람이 늦게 여는 곳 + 가치가 낮은 곳(1루 쪽)에 숨김
+    const val=[1,2,3,4]; let best=0, bestScore=1e9;
+    for(let b=0;b<4;b++){
+      const sc = S.openScore[b]*1.0 + val[b]*0.6 + Math.random()*1.2;
+      if(sc<bestScore){ bestScore=sc; best=b; }
+    }
+    if(best===S.lastCpuHide && Math.random()<.35) best=(best+1+rnd(3))%4; // 너무 뻔하지 않게
+    return best;
+  }
+  return rnd(4);
+}
+function cpuPick(left){
+  const lv=settings.level;
+  if(lv==='easy'){ // 홈은 마지막에 열어서 홈런이 잘 안 나옴
+    const nh=left.filter(i=>i!==3); return nh.length ? nh[rnd(nh.length)] : left[0];
+  }
+  if(lv==='hard' && Math.random()>.15){
+    const pr=guessProbs(); return left.reduce((a,b)=> pr[b]>pr[a] ? b : a, left[0]);
+  }
+  return left[rnd(left.length)];
+}
+
+function declareCys(){
+  S.cysDeclared=true; S.cysAvail=false; sfx.star();
+  log(`🌟 ${teamTag(bt())} 타자가 <b>콜 유어 샷</b>을 선언했어요!`);
+  renderInfo();
+}
+
+async function beginPitch(){
+  const id=gameId; if(S.phase!=='ready') return;
+  S.phase='pitch'; renderAll();
+  if(isCpu(pt())){
+    await dropCovers(id); if(!alive(id)) return;
+    await sleep(500); if(!alive(id)) return;
+    S.hitBase = cpuHide(); S.lastCpuHide=S.hitBase;
+    beginBat(id);
+    return;
+  }
+  if(settings.mode==='local'){
+    await handoff(`🧢 ${nm(pt())} 투수 차례`, `<b style="color:${col(bt())}">${nm(bt())}</b> 타자는 화면을 보지 마세요!<br>투수만 화면을 봐요.`, '투수 준비 완료', '🙈');
+    if(!alive(id)) return;
+  }
+  await dropCovers(id); if(!alive(id)) return;
+  if(canAct(pt())){ S.choosing=true; S.sel=-1; updateChoose(); }
+  renderAction();
+}
+
+function confirmPitch(){
+  if(S.sel<0 || !S.choosing || S.pending) return;
+  act('hide',S.sel);
+}
+async function applyHide(b){
+  const id=gameId; if(S.phase!=='pitch') return;
+  S.hitBase=b; S.choosing=false;
+  if(settings.mode==='cpu' && !isCpu(pt())) S.hideHist.push(b);
+  document.querySelectorAll('.cover').forEach(c=>c.classList.remove('choose','sel'));
+  sfx.place(); renderAction();
+  if(settings.mode==='local'){
+    await handoff(`⚾ ${nm(bt())} 타자 차례`, `투수는 기기를 타자에게 넘겨 주세요.<br>토큰이 모두 덮였어요!`, '타자 준비 완료', '👀');
+    if(!alive(id)) return;
+  } else await sleep(300);
+  beginBat(id);
+}
+
+async function beginBat(id){
+  if(!alive(id)) return;
+  setBacks(); S.phase='bat'; renderAll(); setClickable(canAct(bt()));
+  if(isCpu(bt())){
+    while(alive(id) && S.phase==='bat'){
+      await sleep(1000); if(!alive(id) || S.phase!=='bat') return;
+      const left=[0,1,2,3].filter(i=>!S.revealed[i]);
+      await reveal(cpuPick(left));
+    }
+  }
+}
+
+async function reveal(i){
+  const id=gameId;
+  if(S.busy || S.revealed[i] || S.phase!=='bat') return;
+  S.busy=true; S.revealed[i]=1; S.reveals++;
+  if(settings.mode==='cpu' && !isCpu(bt())) S.openScore[i] += [0,3,2,1,0][S.reveals]||0;
+  const c=coverEl(i); swing(); c.classList.add('flipped'); c.classList.remove('clickable'); sfx.flip();
+  setClickable(false);
+  await sleep(600); if(!alive(id)) return;
+  const [x,y]=COVERPOS[i];
+
+  if(i===S.hitBase){
+    S.phase='resolving';
+    const cysHit = S.cysDeclared && S.reveals===1;
+    const n = cysHit ? 4 : i+1;
+    if(n===4) sfx.hr(); else sfx.hit();
+    crowd.roar(n===4?.6:.32, n===4?3.5:2);
+    renderAction();
+    flyBall(n);
+    await banner(cysHit?'콜 유어 샷 성공!':(n===4?'HOME RUN!':HITNAME[n]+'!'), cysHit?`${BASENAME[i]}에서 찾았지만 무조건 홈런!`:(n===4?'타자와 주자 모두 홈인!':`타자는 ${BASENAME[n-1]}까지!`), n===4?'gold':'');
+    if(!alive(id)) return;
+    revealAll();
+    await doAdvance(n, id, cysHit); if(!alive(id)) return;
+    S.busy=false; await sleep(900); if(!alive(id)) return;
+    newAtBat(id);
+  } else {
+    S.outs++; sfx.mitt(); sfx.out(); umpCall('OUT!'); crowd.groan(); if(S.outs<3) renderInfo();
+    if(S.cysDeclared && S.reveals===1) log(`🌟 콜 유어 샷 실패… ${EUN(i)} 아웃이었어요.`);
+    if(S.outs>=3){
+      S.phase='resolving'; revealAll(); renderAction();
+      log(`${BASENAME[i]} 아웃! <b>쓰리 아웃</b> — 공수교대`);
+      await sleep(500); if(!alive(id)) return;
+      await banner('쓰리 아웃!','공수교대','red'); if(!alive(id)) return;
+      S.busy=false; await endHalf(id);
+    } else {
+      log(`${EUN(i)} 아웃! (${S.outs}아웃) 계속 찾아요`);
+      S.busy=false; renderAction(); setClickable(canAct(bt()));
+    }
+  }
+}
+function revealAll(){ for(let i=0;i<4;i++){ const c=coverEl(i); if(c && !S.revealed[i]){ c.classList.add('flipped','dim'); } } setClickable(false); }
+
+/* 진루 계산 + 애니메이션 */
+async function doAdvance(n, id, cysHit){
+  const outsNow=S.outs;
+  const batter=makeRunner(0);
+  $('#batterPawn').style.opacity=0;
+  const movers = S.runners.map(r=>({r, target:r.pos}));
+  const bm = {r:batter, target:0};
+  let rule='';
+  if(n===4){
+    movers.forEach(m=>m.target=4); bm.target=4; rule= movers.length ? '모든 주자 홈인' : '';
+  } else if(outsNow===0){
+    movers.forEach(m=>m.target=Math.min(4,m.r.pos+n)); bm.target=n; rule= movers.length ? `노아웃이라 주자들도 ${n}루씩 진루` : '';
+  } else {
+    // 밀어내기: 타자가 한 베이스씩 나아가며 그 자리 주자를 앞으로 민다
+    const occ={}; movers.forEach(m=>occ[m.target]=m);
+    const push=b=>{ const m=occ[b]; if(!m) return; delete occ[b]; if(b+1<=3 && occ[b+1]) push(b+1); m.target=b+1; if(b+1<=3) occ[b+1]=m; };
+    for(let s=1;s<=n;s++){ push(s); }
+    bm.target=n;
+    const moved = movers.filter(m=>m.target!==m.r.pos).length;
+    rule = movers.length===0 ? '' : (moved ? `${outsNow}아웃이라 밀려난 주자만 진루` : `${outsNow}아웃이라 주자는 그대로`);
+  }
+  const all=[...movers,bm];
+  let runs=0;
+  while(all.some(m=>m.r.pos<m.target)){
+    for(const m of all){
+      if(m.r.pos<m.target){
+        m.r.pos++; placeRunner(m.r);
+        if(m.r.pos===4){
+          runs++; const idx=S.inning-1; S.score[bt()][idx]=(S.score[bt()][idx]||0)+1;
+          setTimeout(()=>{ sfx.score(); floatText(50,80,'+1점','#ffd54d'); m.r.el.classList.add('gone'); renderScore(); }, 380);
+          setTimeout(()=>m.r.el.remove(), 800);
+        }
+      }
+    }
+    sfx.step(); await sleep(450); if(!alive(id)) return;
+  }
+  await sleep(350);
+  S.runners = all.filter(m=>m.r.pos<4).map(m=>m.r);
+  renderScore();
+  const hitTxt = cysHit ? '콜 유어 샷 홈런' : HITNAME[n];
+  renderInfo();
+  const CAST={1:['깨끗한 안타!','투수 옆을 빠지는 안타!','밀어 쳐서 1루 안착!'],2:['쳤습니다! 외야를 가르는','펜스까지 굴러가는','좌중간을 꿰뚫는'],3:['멀리 갑니다! 담장 앞까지 가는','우익선상 깊숙한'],4:['크게 넘어갑니다!','담장을 훌쩍 넘깁니다!','관중석에 꽂힙니다!']};
+  const pick=a=>a[(S.inning*7+total(0)*3+total(1)*5+S.outs+S.reveals)%a.length];
+  const cast = cysHit ? '예고 홈런 성공!' : pick(CAST[n]);
+  log(`📣 ${cast} ${teamTag(bt())} <b>${hitTxt}</b>!${rule?` <span style="color:var(--muted)">(${rule})</span>`:''}${runs?` <b style="color:var(--amber)">${runs}점 득점!</b>`:''}`);
+}
+
+function endHalf(id){
+  if(!alive(id)) return;
+  clearRunners(); clearCovers();
+  if(S.half===0){ S.half=1; return startHalf(id); }
+  if(S.inning>=settings.innings && total(0)!==total(1)) return endGame(id);
+  if(S.inning>=settings.innings) log('동점! <b>연장전</b>에 들어갑니다');
+  S.inning++; S.half=0; return startHalf(id);
+}
+
+async function endGame(id){
+  S.phase='over'; renderAll(); $('#action').innerHTML='<div class="prompt">경기 종료!</div>';
+  const w = total(0)>total(1)?0:1;
+  log(`🏆 경기 종료! ${teamTag(w)} 승리 (${total(0)} : ${total(1)})`);
+  sfx.win(); crowd.roar(.6,5);
+  await banner('경기 종료!', `${nm(w)} 승리!`, 'gold'); if(!alive(id)) return;
+  $('#endWin').innerHTML = settings.mode!=='local'
+    ? (w===settings.mySide ? `🎉 ${nm(w)} 승리!` : `${isCpu(w)?'🤖':'😢'} ${nm(w)} 승리… 다시 도전!`)
+    : `🎉 ${nm(w)} 승리!`;
+  $('#endWin').style.color=col(w);
+  $('#endScore').textContent=`${nm(0)} ${total(0)} : ${total(1)} ${nm(1)}`;
+  $('#endModal').classList.remove('hidden');
+  confetti();
+}
+
+/* ---------------- 꽃가루 ---------------- */
+function confetti(){
+  const cv=$('#confetti'); cv.classList.remove('hidden'); const g=cv.getContext('2d');
+  cv.width=innerWidth; cv.height=innerHeight;
+  const ps=Array.from({length:160},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.5,
+    vx:(Math.random()-.5)*3,vy:2+Math.random()*3,r:Math.random()*6.28,vr:(Math.random()-.5)*.2,
+    c:[...COLORS,'#ffd54d','#fff'][Math.floor(Math.random()*10)],w:6+Math.random()*6,h:8+Math.random()*8}));
+  const t0=performance.now();
+  (function f(t){
+    g.clearRect(0,0,cv.width,cv.height);
+    ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;g.fillRect(-p.w/2,-p.h/2,p.w,p.h);g.restore();});
+    if(t-t0<4500) requestAnimationFrame(f); else cv.classList.add('hidden');
+  })(t0);
+}
+
+/* ---------------- 행동 처리 (로컬은 바로, 온라인은 DB를 거쳐 두 기기에서 똑같이) ---------------- */
+let actQueue = Promise.resolve();
+function act(type, data){
+  if(settings.mode==='online'){
+    if(S.pending) return; S.pending=true;
+    NET.actRef.push({t:type, d:data, by:settings.mySide});
+  } else runAction({t:type, d:data});
+}
+function enqueue(a){
+  const id=gameId;
+  actQueue = actQueue.then(()=> alive(id) ? runAction(a) : null).catch(e=>console.error(e));
+}
+async function runAction(a){
+  if(!S) return; S.pending=false;
+  if(a.t==='pitch'){ if(S.phase!=='ready') return; if(a.d && S.cysAvail) declareCys(); await beginPitch(); }
+  else if(a.t==='hide'){ await applyHide(a.d); }
+  else if(a.t==='reveal'){ await reveal(a.d); }
+}
+
+/* ---------------- 온라인 (Firebase Realtime Database) ---------------- */
+// Firebase 콘솔 > 프로젝트 설정 > 내 앱(웹) 의 firebaseConfig 값을 붙여 넣으세요.
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCjmtUM0w47zULQjeviRwto6LRQ2rPJyto",
+  authDomain: "justone-8235b.firebaseapp.com",
+  databaseURL: "https://justone-8235b-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "justone-8235b",
+  storageBucket: "justone-8235b.firebasestorage.app",
+  messagingSenderId: "758838614528",
+  appId: "1:758838614528:web:a8f17e91c0d54e7c9cd6e5"
+};
+const ROOT = 'hitsRooms';
+let db = null;
+let NET = {};
+function fbReady(){
+  if(db) return true;
+  if(!FIREBASE_CONFIG.databaseURL || typeof firebase==='undefined') return false;
+  try{ firebase.initializeApp(FIREBASE_CONFIG); db=firebase.database(); return true; }catch(e){ console.error(e); return false; }
+}
+function genCode(){ const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; return Array.from({length:4},()=>c[Math.floor(Math.random()*c.length)]).join(''); }
+const myName = () => ($('#name'+settings.mySide).value.trim() || (settings.mySide?'홈팀':'원정팀'));
+
+async function createRoom(){
+  if(!fbReady()) return alert('Firebase 설정이 아직 없어서 온라인 방을 만들 수 없어요.');
+  ac();
+  try{
+    let code, ref;
+    for(let k=0;k<6;k++){ code=genCode(); ref=db.ref(`${ROOT}/${code}`); if(!(await ref.get()).exists()) break; }
+    await ref.set({ hostSide:settings.mySide, innings:settings.innings, cys:settings.cys, park:settings.park, gameNo:0,
+      ['s'+settings.mySide]:{ name:myName(), color:settings.colors[settings.mySide] },
+      created: firebase.database.ServerValue.TIMESTAMP });
+    enterRoom(code, settings.mySide, true);
+  }catch(e){ console.error(e); alert('방을 만들지 못했어요. Firebase 규칙을 확인해 주세요.\n'+e.message); }
+}
+async function joinRoom(){
+  if(!fbReady()) return alert('Firebase 설정이 아직 없어서 온라인 방에 들어갈 수 없어요.');
+  ac();
+  const code=$('#codeInput').value.trim().toUpperCase();
+  if(!/^[A-Z0-9]{4}$/.test(code)) return alert('방 코드 4자리를 입력해 주세요.');
+  try{
+    const ref=db.ref(`${ROOT}/${code}`), snap=await ref.get();
+    if(!snap.exists()) return alert('그런 방이 없어요. 코드를 다시 확인해 주세요.');
+    const d=snap.val(), side=1-d.hostSide;
+    if(d['s'+side]) return alert('이미 두 명이 다 들어온 방이에요.');
+    const hostColor=d['s'+d.hostSide].color;
+    let color=settings.colors[settings.mySide];
+    if(color===hostColor) color=COLORS.find(c=>c!==hostColor);
+    const name=myName();
+    settings.mySide=side;
+    await ref.child('s'+side).set({ name, color });
+    enterRoom(code, side, false);
+  }catch(e){ console.error(e); alert('방에 들어가지 못했어요.\n'+e.message); }
+}
+function enterRoom(code, side, isHost){
+  NET={ code, side, isHost, ref:db.ref(`${ROOT}/${code}`), gameNo:0, actRef:null, warned:false };
+  settings.mySide=side;
+  NET.ref.child('on'+side).set(true);
+  NET.ref.child('on'+side).onDisconnect().set(false);
+  $('#lbCode').textContent=code;
+  $('#lbMsg').innerHTML = isHost ? '친구에게 이 코드를 알려 주세요.<br>친구가 들어오면 바로 경기가 시작돼요!' : '방에 들어왔어요. 곧 시작해요!';
+  $('#lobby').classList.remove('hidden');
+  NET.ref.on('value', snap=>{
+    const d=snap.val();
+    if(!d){ alert('방이 사라졌어요.'); toSetup(); return; }
+    if(!(d.s0 && d.s1)) return;
+    settings.names=[d.s0.name, d.s1.name]; settings.colors=[d.s0.color, d.s1.color];
+    settings.innings=d.innings; settings.cys=!!d.cys; settings.park=d.park||'m00n BALLPARK';
+    if(isHost && !d.gameNo) NET.ref.child('gameNo').set(1);
+    if(d.gameNo && d.gameNo!==NET.gameNo){ NET.gameNo=d.gameNo; startOnlineGame(); }
+    const opp=1-side;
+    if(NET.gameNo && d['on'+opp]===false && !NET.warned){ NET.warned=true; if(S) log(`⚠️ ${teamTag(opp)} 연결이 끊겼어요. 다시 들어올 때까지 기다리거나 🏠으로 나가세요.`); }
+    if(d['on'+opp]===true) NET.warned=false;
+  });
+}
+function startOnlineGame(){
+  $('#lobby').classList.add('hidden'); $('#endModal').classList.add('hidden');
+  if(NET.actRef) NET.actRef.off();
+  startGame();
+  NET.actRef = NET.ref.child('acts/'+NET.gameNo);
+  NET.actRef.on('child_added', s=>enqueue(s.val()));
+}
+function leaveRoom(){
+  if(!NET.ref) return;
+  NET.ref.off(); if(NET.actRef) NET.actRef.off();
+  if(NET.isHost && !NET.gameNo) NET.ref.remove(); else NET.ref.child('on'+NET.side).set(false);
+  NET={};
+  $('#lobby').classList.add('hidden');
+}
+$('#createBtn').onclick=createRoom;
+$('#joinBtn').onclick=joinRoom;
+$('#codeInput').addEventListener('keydown',e=>{ if(e.key==='Enter') joinRoom(); });
+$('#lbCancel').onclick=()=>toSetup();
+
+renderSetup();
+</script>
+</body>
+</html>
