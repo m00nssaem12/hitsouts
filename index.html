@@ -1171,17 +1171,18 @@ function guessProbs(){
 }
 function cpuHide(){
   const C=LVCFG[settings.level]; let b;
-  if(Math.random()<C.help){ // 봐주기: 학생이 먼저 여는 곳(상위 2곳 중 하나)에 숨김
+  if(Math.random()<C.help){ // 봐주기: 학생이 일찍 여는 곳 세 군데 중 하나에 골고루 숨김
     const sc=S.openScore, tot=sc.reduce((a,b)=>a+b,0);
-    if(tot>0){ const top=[0,1,2,3].sort((x,y)=>sc[y]-sc[x]).slice(0,2); b=top[rnd(2)]; }
+    if(tot>0){ const rk=[0,1,2,3].sort((x,y)=>sc[y]-sc[x]); b=rk[[0,0,1,1,2,2,2][rnd(7)]]; }
   }
   if(b===undefined && Math.random()<C.smart){ // 습관 읽기: 학생이 늦게 여는 곳 + 가치 낮은 곳
     let bestScore=1e9;
     for(let k=0;k<4;k++){ const sc=S.openScore[k]+[1,2,3,4][k]*0.6+Math.random()*1.5; if(sc<bestScore){ bestScore=sc; b=k; } }
   }
   if(b===undefined) b=rnd(4);
-  const h=S.cpuHides; // 같은 곳 세 번 연속 금지
-  if(h.length>=2 && h[h.length-1]===b && h[h.length-2]===b) b=(b+1+rnd(3))%4;
+  const h=S.cpuHides;
+  if(C.help>0 && h.length && h[h.length-1]===b) b=(b+1+rnd(3))%4;                    // 봐주는 단계: 같은 곳 연속 금지
+  else if(h.length>=2 && h[h.length-1]===b && h[h.length-2]===b) b=(b+1+rnd(3))%4;  // 나머지: 세 번 연속 금지
   h.push(b); return b;
 }
 function cpuPick(left){
