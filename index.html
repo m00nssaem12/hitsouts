@@ -126,6 +126,8 @@ b,strong{font-weight:600}
 .more{margin-top:14px;background:var(--panel2);border:2px solid var(--line);border-radius:14px;padding:10px 14px}
 .more summary{cursor:pointer;font-size:16px;color:var(--ink);list-style:none}
 .more summary::-webkit-details-marker{display:none}
+.lv-seg button{min-width:0;padding:8px 2px;font-size:22px}
+.lv-seg button small{font-size:12px}
 .inn-seg button{min-width:70px;padding:10px 6px}
 .roster-btn{margin-top:8px;width:100%;text-align:left;background:#0f1f36;color:var(--ink);border:2px dashed var(--line);border-radius:10px;padding:7px 10px;font-size:14px}
 .roster-btn span{color:var(--muted);font-size:13px;margin-left:4px}
@@ -449,11 +451,14 @@ b,strong{font-weight:600}
       </div>
       <div id="levelBox">
         <div class="sec-title" style="margin-top:14px">컴퓨터 실력</div>
-        <div class="seg" id="levelSeg">
-          <button data-lv="easy">🐣 쉬움<small>컴퓨터가 봐줘요</small></button>
-          <button data-lv="normal" class="on">⚾ 보통<small>운에 맡겨요</small></button>
-          <button data-lv="hard">🔥 어려움<small>가끔 내 습관을 읽어요</small></button>
+        <div class="seg lv-seg" id="levelSeg">
+          <button data-lv="veasy">🐣<small>아주 쉬움</small></button>
+          <button data-lv="easy">🙂<small>쉬움</small></button>
+          <button data-lv="normal" class="on">⚾<small>보통</small></button>
+          <button data-lv="hard">💪<small>어려움</small></button>
+          <button data-lv="vhard">🔥<small>아주 어려움</small></button>
         </div>
+        <div class="sub-note" id="levelDesc" style="margin-top:6px"></div>
       </div>
 
       <details class="more" id="moreBox">
@@ -771,6 +776,7 @@ function renderSetup(){
   $('#sideSeg').classList.toggle('hidden',m==='local');
   $('#levelBox').classList.toggle('hidden',m!=='cpu');
   document.querySelectorAll('#levelSeg button').forEach(b=>b.classList.toggle('on',b.dataset.lv===settings.level));
+  $('#levelDesc').textContent=LVDESC[settings.level];
   $('#sideSeg').children[0].textContent = on?'내가 먼저 공격 (방 만들 때)':'내가 먼저 공격';
   $('#sideSeg').children[1].textContent = on?'내가 나중 공격 (방 만들 때)':'내가 나중 공격';
   $('#onlineSec').classList.toggle('hidden',!on);
@@ -856,7 +862,10 @@ const nm = t => settings.names[t];
 const col = t => settings.colors[t];
 const isCpu = t => settings.mode==='cpu' && t!==settings.mySide;
 const canAct = t => settings.mode==='local' || t===settings.mySide;   // 이 기기에서 조작 가능?
-const LVNAME={easy:'쉬움',normal:'보통',hard:'어려움'};
+const LVNAME={veasy:'아주 쉬움',easy:'쉬움',normal:'보통',hard:'어려움',vhard:'아주 어려움'};
+// help: 컴퓨터가 일부러 봐주는 확률 / smart: 학생 습관을 읽는 확률 / cys: 콜 유어 샷 적극성
+const LVCFG={veasy:{help:.7,smart:0,cys:0},easy:{help:.45,smart:0,cys:0},normal:{help:.2,smart:0,cys:.5},hard:{help:0,smart:.15,cys:1},vhard:{help:0,smart:.35,cys:1.3}};
+const LVDESC={veasy:'컴퓨터가 많이 봐줘요. 처음 하는 친구에게 추천!',easy:'컴퓨터가 가끔 봐줘요.',normal:'컴퓨터가 살짝 봐주는 반반 승부예요.',hard:'컴퓨터가 가끔 내 습관을 읽어요.',vhard:'컴퓨터가 내 습관을 자주 읽어요. 같은 곳에 숨기면 들켜요!'};
 const meTag = t => isCpu(t)?` 🤖<small style="font-size:.7em;opacity:.75">${LVNAME[settings.level]}</small>`:(settings.mode==='online'&&t===settings.mySide?' (나)':'');
 const total = t => S.score[t].reduce((a,b)=>a+(b||0),0);
 const isExtra = () => S.inning > settings.innings;
@@ -1143,8 +1152,9 @@ async function newAtBat(id){
     await sleep(900); if(!alive(id)) return;
     if(S.cysAvail){
       const pressure = S.runners.length>=2 || S.outs===2;
-      if(settings.level==='hard'){ const pr=guessProbs(); if((Math.max(...pr)>=0.5 && Math.random()<.5) || (pressure&&Math.random()<.3)) declareCys(); }
-      else if(settings.level==='normal'){ if(Math.random() < (pressure?0.35:0.1)) declareCys(); }
+      const k=LVCFG[settings.level].cys;
+      if(k>0){ const pr=guessProbs(); const sure=Math.max(...pr)>=0.5 && LVCFG[settings.level].smart>0;
+        if(Math.random() < k*((pressure?0.3:0.08) + (sure?0.25:0))) declareCys(); }
     }
     beginPitch();
   }
@@ -1160,33 +1170,24 @@ function guessProbs(){
   const sum=w.reduce((a,b)=>a+b,0); return w.map(x=>x/sum);
 }
 function cpuHide(){
-  const lv=settings.level;
-  let b;
-  if(lv==='easy' && Math.random()<.45){ // 학생이 먼저 여는 곳(상위 2곳 중 하나)에 숨겨 줌
+  const C=LVCFG[settings.level]; let b;
+  if(Math.random()<C.help){ // 봐주기: 학생이 먼저 여는 곳(상위 2곳 중 하나)에 숨김
     const sc=S.openScore, tot=sc.reduce((a,b)=>a+b,0);
     if(tot>0){ const top=[0,1,2,3].sort((x,y)=>sc[y]-sc[x]).slice(0,2); b=top[rnd(2)]; }
-  } else if(lv==='hard' && Math.random()<.3){ // 30%만 학생 습관을 읽음
+  }
+  if(b===undefined && Math.random()<C.smart){ // 습관 읽기: 학생이 늦게 여는 곳 + 가치 낮은 곳
     let bestScore=1e9;
-    for(let k=0;k<4;k++){
-      const sc = S.openScore[k] + [1,2,3,4][k]*0.6 + Math.random()*1.5;
-      if(sc<bestScore){ bestScore=sc; b=k; }
-    }
+    for(let k=0;k<4;k++){ const sc=S.openScore[k]+[1,2,3,4][k]*0.6+Math.random()*1.5; if(sc<bestScore){ bestScore=sc; b=k; } }
   }
   if(b===undefined) b=rnd(4);
-  // 같은 곳에 세 번 연속 숨기지 않기
-  const h=S.cpuHides;
+  const h=S.cpuHides; // 같은 곳 세 번 연속 금지
   if(h.length>=2 && h[h.length-1]===b && h[h.length-2]===b) b=(b+1+rnd(3))%4;
-  h.push(b);
-  return b;
+  h.push(b); return b;
 }
 function cpuPick(left){
-  const lv=settings.level;
-  if(lv==='easy' && left.length>1 && left.includes(S.hitBase) && Math.random()<.6){ // 일부러 헛스윙
-    const o=left.filter(i=>i!==S.hitBase); return o[rnd(o.length)];
-  }
-  if(lv==='hard' && Math.random()<.3){
-    const pr=guessProbs(); return left.reduce((a,b)=> pr[b]>pr[a] ? b : a, left[0]);
-  }
+  const C=LVCFG[settings.level];
+  if(left.length>1 && left.includes(S.hitBase) && Math.random()<C.help){ const o=left.filter(i=>i!==S.hitBase); return o[rnd(o.length)]; }
+  if(Math.random()<C.smart){ const pr=guessProbs(); return left.reduce((a,b)=> pr[b]>pr[a] ? b : a, left[0]); }
   return left[rnd(left.length)];
 }
 
